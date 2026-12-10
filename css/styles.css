@@ -1,6 +1,6 @@
 /* =========================================================
-   Portfolio 2.0 — дизайн продолжен из первого сайта:
-   моно-палитра, точечная сетка, Courier New, вуаль RGB.
+   D.K. OS — портфолио как виртуальный рабочий стол.
+   Палитра и сетка унаследованы от первого сайта.
    ========================================================= */
 
 :root {
@@ -11,11 +11,9 @@
     --border: #d8d8d8;
     --accent: #0c0c0c;
     --accent-text: #ffffff;
-    --ticker-bg: #0c0c0c;
-    --ticker-text: #ffffff;
     --dot: rgba(12, 12, 12, 0.07);
     --glow: rgba(12, 12, 12, 0.10);
-    --shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
 }
 
 body.dark {
@@ -26,350 +24,324 @@ body.dark {
     --border: #2c2c2c;
     --accent: #f2f2f2;
     --accent-text: #0c0c0c;
-    --ticker-bg: #f2f2f2;
-    --ticker-text: #0c0c0c;
     --dot: rgba(255, 255, 255, 0.06);
     --glow: rgba(255, 255, 255, 0.08);
-    --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    --shadow: 0 14px 38px rgba(0, 0, 0, 0.6);
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 [hidden] { display: none !important; }
-
-html { scroll-behavior: smooth; }
+html, body { height: 100%; }
+html { font-family: "Segoe UI", Roboto, Arial, sans-serif; }
+.mono, .brand, .crumb, .desktop-icon-label, .task-btn, .start-btn, .start-title,
+.win-title, .card-tag, .tag, .console, .clock, .status-line { font-family: "Courier New", monospace; }
 
 body {
-    font-family: "Segoe UI", Roboto, Arial, sans-serif;
     background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    overflow: hidden;
+    transition: background 0.4s ease, color 0.4s ease;
+}
+
+/* Цветная вуаль поверх моно-дизайна */
+.rgb-overlay {
+    position: fixed; inset: 0; z-index: 2000; pointer-events: none;
+    mix-blend-mode: soft-light; background: #0c0c0c; opacity: 0; transition: opacity 0.3s ease;
+}
+
+/* ---------- Загрузочный экран ---------- */
+.boot-screen {
+    position: fixed; inset: 0; z-index: 3000;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--bg); color: var(--text);
+    font-family: "Courier New", monospace;
+    opacity: 1;
+    animation: bootAutoHide 0.9s ease-in-out 1.7s forwards;
+}
+.boot-inner { width: min(420px, 86vw); text-align: left; }
+.boot-logo {
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: clamp(38px, 8vw, 68px); font-weight: 900; letter-spacing: -3px;
+    animation: bootLogo 0.6s ease both;
+}
+.boot-cursor { animation: blink 1s steps(1) infinite; }
+.boot-sub { color: var(--muted); font-size: 13px; margin-top: 6px; animation: bootLine 0.3s ease 0.15s both; }
+.boot-bar {
+    width: 100%; height: 8px; margin-top: 26px; border: 1px solid var(--border);
+    border-radius: 5px; background: var(--card); overflow: hidden;
+}
+.boot-fill { height: 100%; width: 0; background: var(--accent); animation: bootProgress 1.6s cubic-bezier(.2,.8,.3,1) forwards; }
+.boot-log { margin-top: 16px; min-height: 84px; font-size: 12px; color: var(--muted); }
+.boot-line { opacity: 0; animation: bootLine 0.25s ease var(--delay) forwards; }
+.boot-line b { color: var(--text); }
+.boot-hint { margin-top: 16px; font-size: 11px; color: var(--muted); opacity: 0.65; animation: bootLine 0.3s ease 1.6s both; }
+@keyframes bootProgress { from { width: 0; } to { width: 100%; } }
+@keyframes bootLine { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes bootLogo { from { opacity: 0; letter-spacing: 6px; } to { opacity: 1; letter-spacing: -3px; } }
+@keyframes bootAutoHide {
+    from { opacity: 1; visibility: visible; }
+    to   { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+
+/* ---------- Рабочий стол ---------- */
+.desktop {
+    position: relative;
+    height: 100vh;
+    overflow: hidden;
+    background-color: var(--bg);
+}
+
+/* Живая сетка: мягкое мерцание и медленный сдвиг точек */
+.desktop::before {
+    content: "";
+    position: absolute; inset: 0; z-index: 0; pointer-events: none;
     background-image: radial-gradient(circle, var(--dot) 1.2px, transparent 1.2px);
     background-size: 26px 26px;
-    color: var(--text);
-    line-height: 1.6;
-    transition: background 0.4s ease, color 0.4s ease;
-    overflow-x: hidden;
+    animation: gridShimmer 6s ease-in-out infinite, gridDrift 36s linear infinite;
 }
 
-.container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
-.mono, .card-tag, .section-num, .hint, .subtitle, .logo, .nav-links a,
-.btn-primary, .status, .counter, footer, .filter, .rgb-title, .code-input,
-.rgb-rgba, .rgb-op-row, .step { font-family: "Courier New", monospace; }
-
-.icon { width: 20px; height: 20px; vertical-align: -4px; margin-right: 8px; }
-
-/* ---------- RGB-вуаль ---------- */
-.rgb-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    mix-blend-mode: soft-light;
-    background: #0c0c0c;
-    opacity: 0;
-    transition: opacity 0.3s ease;
+/* Дышащее свечение в углу */
+.desktop::after {
+    content: "";
+    position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background: radial-gradient(circle at 78% 22%, var(--glow), transparent 42%);
+    animation: glowBreathe 9s ease-in-out infinite;
 }
 
-/* ---------- Шапка ---------- */
-header {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    background: var(--bg);
-    border-bottom: 1px solid var(--border);
-    transition: background 0.4s ease;
+@keyframes gridShimmer { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@keyframes gridDrift { from { background-position: 0 0; } to { background-position: 26px 26px; } }
+@keyframes glowBreathe { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+
+.topbar {
+    position: absolute; top: 0; left: 0; right: 0; height: 36px; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 14px; background: var(--card); border-bottom: 1px solid var(--border);
+    font-size: 12px; color: var(--muted);
 }
+.topbar-left, .topbar-right { display: flex; align-items: center; gap: 10px; }
+.brand { font-weight: 700; font-size: 15px; color: var(--text); letter-spacing: 1px; }
+.divider { opacity: 0.5; }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
 
-nav { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; }
-
-.logo {
-    font-weight: 700;
-    font-size: 19px;
-    color: var(--text);
-    text-decoration: none;
-    cursor: pointer;
-    user-select: none;
-    transition: letter-spacing 0.3s ease;
+/* ---------- Иконки ---------- */
+.desktop-icons {
+    position: absolute; top: 50px; left: 12px; bottom: 56px; width: 216px; z-index: 5;
+    display: flex; flex-direction: column; flex-wrap: wrap; align-content: flex-start; gap: 4px;
 }
-.logo:hover { letter-spacing: 1px; }
-#cursor { animation: blink 1s steps(1) infinite; }
-@keyframes blink { 50% { opacity: 0; } }
-
-.nav-links { display: flex; gap: 16px; align-items: center; }
-.nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; transition: color 0.3s ease; }
-.nav-links a:hover { color: var(--text); text-decoration: underline; }
-
-#theme-toggle, #rgb-toggle {
-    background: var(--accent);
-    color: var(--accent-text);
-    border: none;
-    border-radius: 10px;
-    padding: 7px 11px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: transform 0.3s ease, opacity 0.3s ease;
-}
-#rgb-toggle { background: var(--card); color: var(--text); border: 1px solid var(--border); }
-#theme-toggle:hover, #rgb-toggle:hover { transform: scale(1.1); opacity: 0.85; }
-#theme-toggle svg, #rgb-toggle svg { width: 18px; height: 18px; }
-#icon-sun { display: none; }
-body.dark #icon-sun { display: block; }
-body.dark #icon-moon { display: none; }
-
-/* ---------- Панель RGB ---------- */
-.rgb-panel {
-    position: absolute;
-    top: 60px;
-    right: 16px;
-    width: 268px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 18px 18px 14px;
-    box-shadow: var(--shadow);
-    opacity: 0;
-    transform: translateY(-10px);
-    pointer-events: none;
-    transition: opacity 0.3s ease, transform 0.3s ease;
-    z-index: 20;
-}
-.rgb-panel.open { opacity: 1; transform: translateY(0); pointer-events: auto; }
-.rgb-title { font-size: 12px; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); margin-bottom: 14px; }
-.pick-square {
-    position: relative;
-    width: 100%;
-    height: 150px;
-    border-radius: 12px;
-    border: 1px solid var(--border);
-    overflow: hidden;
-    cursor: crosshair;
+.desktop-icon {
+    width: 96px; padding: 8px 4px; border: 1px solid transparent; border-radius: 8px;
+    background: none; color: var(--text); cursor: grab; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
     touch-action: none;
-    background: hsl(0, 100%, 50%);
 }
+.desktop-icon.placed { position: absolute; margin: 0; }
+.desktop-icon.dragging { opacity: 0.85; transform: scale(1.06); cursor: grabbing; z-index: 20; box-shadow: var(--shadow); background: var(--card); border-color: var(--text); }
+.desktop-icon:hover, .desktop-icon:focus-visible {
+    background: var(--card); border-color: var(--border); transform: translateY(-2px); outline: none;
+}
+.desktop-icon.dragging:hover { transform: scale(1.06); }
+.desktop-icon-glyph {
+    width: 46px; height: 42px; display: flex; align-items: center; justify-content: center;
+    border: 2px solid var(--border); border-radius: 8px; background: var(--card);
+    font-family: "Courier New", monospace; font-size: 20px; color: var(--text);
+    box-shadow: 2px 2px 0 var(--border);
+}
+.desktop-icon-glyph svg { width: 26px; height: 26px; }
+.desktop-icon-label { font-size: 11px; line-height: 1.25; word-break: break-word; }
+
+/* ---------- Окна ---------- */
+.windows-layer { position: absolute; inset: 36px 0 44px 0; z-index: 10; pointer-events: none; }
+.window {
+    position: absolute; pointer-events: auto;
+    display: flex; flex-direction: column;
+    width: min(620px, calc(100vw - 150px));
+    height: min(470px, calc(100vh - 130px));
+    min-width: 280px; min-height: 180px;
+    background: var(--bg); border: 2px solid var(--border); border-radius: 10px;
+    box-shadow: var(--shadow); overflow: hidden; resize: both;
+    animation: winOpen 0.18s ease;
+}
+.window.active { border-color: var(--text); box-shadow: 0 18px 46px rgba(0,0,0,0.22); }
+.window.minimized { display: none; }
+@keyframes winOpen { from { opacity: 0; transform: scale(0.96) translateY(8px); } to { opacity: 1; transform: none; } }
+
+.win-title {
+    flex: none; height: 34px; display: flex; align-items: center; gap: 8px;
+    padding: 0 6px 0 12px; background: var(--accent); color: var(--accent-text);
+    font-size: 13px; font-weight: 700; cursor: move; user-select: none;
+}
+.win-title-text { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.win-btn {
+    width: 24px; height: 24px; border: 1px solid currentColor; border-radius: 5px;
+    background: transparent; color: inherit; cursor: pointer; font-family: inherit;
+    line-height: 1; font-size: 13px;
+}
+.win-btn:hover { background: var(--accent-text); color: var(--accent); }
+.win-body { flex: 1; overflow: auto; padding: 20px 22px; background: var(--bg); }
+
+/* ---------- Содержимое окон ---------- */
+.window h2 { font-size: 24px; letter-spacing: -0.6px; margin-bottom: 10px; }
+.window h3 { font-size: 17px; margin-bottom: 6px; }
+.window p { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+.window h4 { margin: 16px 0 6px; font-size: 14px; }
+.section-num { font-family: "Courier New", monospace; font-size: 12px; color: var(--muted); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 4px; }
+.avatar {
+    width: 82px; height: 82px; border-radius: 50%; border: 2px solid var(--border);
+    background: var(--card); display: flex; align-items: center; justify-content: center;
+    font-size: 28px; font-weight: 900; margin: 10px 0 16px; box-shadow: var(--shadow);
+}
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.tile {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px; transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.tile:hover { transform: translateY(-3px); border-color: var(--text); }
+.tile .card-tag { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+.tile h3 { margin-top: 6px; }
+.tile p { margin: 0; font-size: 13px; }
+.tile-glyph { font-family: "Courier New", monospace; font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+
+/* Иконки файлов внутри папок */
+.file-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+.file-item {
+    background: none; border: 1px solid transparent; border-radius: 10px; color: var(--text);
+    padding: 12px 6px; cursor: pointer; text-align: center; display: flex; flex-direction: column;
+    align-items: center; gap: 7px; transition: background 0.2s ease, border-color 0.2s ease;
+}
+.file-item:hover { background: var(--card); border-color: var(--border); }
+.file-item img { width: 100%; aspect-ratio: 16/9; object-fit: cover; object-position: top; border: 1px solid var(--border); border-radius: 6px; }
+.file-item span { font-size: 12px; font-family: "Courier New", monospace; line-height: 1.3; }
+
+/* Детали проекта */
+.project-hero { width: 100%; border: 1px solid var(--border); border-radius: 10px; display: block; margin-bottom: 14px; }
+.tag { display: inline-block; font-size: 11px; border: 1px solid var(--border); border-radius: 50px; padding: 2px 8px; color: var(--muted); margin: 0 5px 5px 0; }
+.app-btn {
+    display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    background: var(--accent); color: var(--accent-text); border: 2px solid var(--accent);
+    border-radius: 9px; padding: 9px 16px; font-size: 13px; font-weight: 600; cursor: pointer;
+    font-family: inherit; transition: transform 0.2s ease;
+}
+.app-btn:hover { transform: translateY(-2px); }
+.app-btn.ghost { background: var(--card); color: var(--text); border-color: var(--border); }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+
+/* Терминал */
+.console {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+    height: calc(100% - 26px); overflow: auto; padding: 12px; font-size: 13px; line-height: 1.6;
+    white-space: pre-wrap; word-break: break-word;
+}
+.console .cmd { color: var(--text); font-weight: 700; }
+.console .dim { color: var(--muted); }
+.console-input { display: flex; gap: 8px; margin-top: 10px; font-family: "Courier New", monospace; }
+.console-input input {
+    flex: 1; background: var(--card); border: 1px solid var(--border); color: var(--text);
+    border-radius: 6px; padding: 8px 10px; font-family: inherit; font-size: 13px; outline: none;
+}
+.console-input input:focus { border-color: var(--text); }
+
+/* Таймлайн и цели */
+.timeline { list-style: none; position: relative; padding-left: 4px; }
+.timeline::before { content: ""; position: absolute; left: 19px; top: 6px; bottom: 6px; width: 1px; background: var(--border); }
+.timeline li { display: flex; gap: 18px; padding-bottom: 16px; position: relative; }
+.timeline .step {
+    flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--accent);
+    color: var(--accent-text); display: flex; align-items: center; justify-content: center;
+    font-family: "Courier New", monospace; font-size: 12px; font-weight: 700; z-index: 1;
+}
+.timeline p { margin: 0; }
+
+/* Настройки: RGB-пикер */
+.setting-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.setting-row:last-child { border-bottom: none; }
+.rgb-panel-compact { width: min(240px, 100%); }
+.rgb-title { font-family: "Courier New", monospace; font-size: 11px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+.pick-square { position: relative; width: 100%; height: 96px; border-radius: 8px; border: 1px solid var(--border); overflow: hidden; cursor: crosshair; touch-action: none; background: hsl(0,100%,50%); }
 .pick-square .sv-s { position: absolute; inset: 0; background: linear-gradient(to right, #fff, rgba(255,255,255,0)); pointer-events: none; }
 .pick-square .sv-v { position: absolute; inset: 0; background: linear-gradient(to top, #000, rgba(0,0,0,0)); pointer-events: none; }
-.pick-handle {
+.pick-handle { position: absolute; top: 0; left: 100%; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,0.5); transform: translate(-50%,-50%); pointer-events: none; }
+#hue { width: 100%; height: 14px; margin-top: 8px; -webkit-appearance: none; appearance: none; border-radius: 7px; outline: none; cursor: pointer; background: linear-gradient(to right,#f00 0%,#ff0 17%,#0f0 33%,#0ff 50%,#00f 67%,#f0f 83%,#f00 100%); }
+#hue::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 2px solid #000; }
+.code-input { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; color: var(--text); padding: 7px 9px; font-family: "Courier New", monospace; font-size: 12px; margin-top: 8px; outline: none; }
+.mini-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); border-radius: 7px; padding: 7px 12px; font-family: inherit; font-size: 12px; cursor: pointer; }
+.mini-btn:hover { border-color: var(--text); }
+
+/* ---------- Меню «Пуск» и панель задач ---------- */
+.taskbar {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 44px; z-index: 100;
+    display: flex; align-items: center; gap: 8px; padding: 0 10px;
+    background: var(--card); border-top: 1px solid var(--border);
+}
+.start-btn {
+    flex: none; display: flex; align-items: center; gap: 7px; cursor: pointer;
+    background: var(--accent); color: var(--accent-text); border: none; border-radius: 8px;
+    padding: 8px 14px; font-size: 13px; font-weight: 700;
+}
+.start-mark { font-size: 16px; }
+.task-buttons { flex: 1; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.task-buttons::-webkit-scrollbar { display: none; }
+.task-btn {
+    flex: none; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    background: var(--bg); color: var(--muted); border: 1px solid var(--border);
+    border-radius: 7px; padding: 7px 12px; font-size: 12px; cursor: pointer;
+}
+.task-btn.active { border-color: var(--text); color: var(--text); background: var(--card); }
+.tray { flex: none; display: flex; align-items: center; gap: 12px; font-family: "Courier New", monospace; font-size: 12px; }
+#theme-toggle, #sound-toggle { background: none; border: 1px solid var(--border); border-radius: 7px; padding: 5px 8px; color: var(--text); cursor: pointer; display: flex; }
+#theme-toggle svg, #sound-toggle svg { width: 17px; height: 17px; }
+#sound-toggle:hover, #theme-toggle:hover { border-color: var(--text); }
+#icon-sun, #icon-muted { display: none; }
+body.dark #icon-sun { display: block; }
+body.dark #icon-moon { display: none; }
+#sound-toggle.muted #icon-volume { display: none; }
+#sound-toggle.muted #icon-muted { display: block; }
+
+.start-menu {
+    position: absolute; bottom: 50px; left: 10px; z-index: 90; width: 260px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    box-shadow: var(--shadow); padding: 14px;
+}
+.start-title { font-size: 12px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-bottom: 10px; }
+.start-item {
+    width: 100%; display: flex; align-items: center; gap: 10px; text-align: left;
+    background: none; border: none; border-radius: 8px; padding: 8px 10px; color: var(--text);
+    cursor: pointer; font-family: inherit; font-size: 13px;
+}
+.start-item:hover { background: var(--bg); }
+.start-item .glyph { font-family: "Courier New", monospace; font-weight: 700; width: 20px; }
+.start-foot { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-family: "Courier New", monospace; font-size: 11px; color: var(--muted); }
+
+/* ---------- Падающие частицы на фоне ---------- */
+.particle {
     position: absolute;
-    top: 0; left: 100%;
-    width: 16px; height: 16px;
-    border-radius: 50%;
-    border: 2px solid #fff;
-    box-shadow: 0 0 0 1px rgba(0,0,0,0.55);
-    transform: translate(-50%, -50%);
+    top: -6vh;
+    z-index: 1;
     pointer-events: none;
+    background: var(--accent);
+    opacity: 0.18;
+    border-radius: 2px;
+    animation: leafFall linear infinite;
 }
-#hue {
-    width: 100%; height: 16px; margin-top: 12px;
-    -webkit-appearance: none; appearance: none; border-radius: 8px; outline: none; cursor: pointer;
-    background: linear-gradient(to right, #f00 0%, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00 100%);
-}
-#hue::-webkit-slider-thumb {
-    -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
-    background: #fff; border: 2px solid #000; cursor: pointer;
-}
-.rgb-preview { display: flex; align-items: center; gap: 10px; margin: 12px 0 10px; }
-.swatch { flex: none; width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--border); background: var(--accent); }
-.code-input {
-    flex: 1; min-width: 0; background: var(--bg); border: 1px solid var(--border);
-    border-radius: 8px; color: var(--text); padding: 8px 10px; font-size: 13px; outline: none;
-}
-.code-input:focus, .code-input:hover { border-color: var(--text); }
-.rgb-rgba { flex: none; font-size: 11px; color: var(--muted); }
-.rgb-op-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 13px; color: var(--muted); }
-.rgb-op-row input { flex: 1; accent-color: var(--accent); }
-#rgb-reset {
-    width: 100%; background: none; border: 1px solid var(--border); border-radius: 10px;
-    color: var(--text); padding: 8px 0; font-family: inherit; font-size: 13px; font-weight: 600;
-    cursor: pointer; transition: border-color 0.3s ease, background 0.3s ease;
-}
-#rgb-reset:hover { border-color: var(--text); background: var(--accent); color: var(--accent-text); }
-
-/* ---------- Hero ---------- */
-.hero { text-align: center; padding: 100px 0 80px; position: relative; overflow: hidden; }
-.hero::before {
-    content: ""; position: absolute; top: -200px; left: 50%; transform: translateX(-50%);
-    width: 700px; height: 700px; border-radius: 50%;
-    background: radial-gradient(circle, var(--glow), transparent 62%);
-    filter: blur(30px); z-index: -1; pointer-events: none;
-}
-.ghost {
-    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -52%);
-    font-size: clamp(140px, 26vw, 300px); font-weight: 900; letter-spacing: 6px;
-    color: transparent; -webkit-text-stroke: 1px var(--border); opacity: 0.55;
-    z-index: -1; pointer-events: none; user-select: none; line-height: 1;
-}
-.badge {
-    display: flex; align-items: center; width: fit-content; margin: 22px auto 0; gap: 8px;
-    font-family: "Courier New", monospace; font-size: 13px; color: var(--muted);
-    border: 1px solid var(--border); background: var(--card); padding: 6px 16px;
-    border-radius: 50px; animation: fadeUp 0.8s ease both;
-}
-.badge-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: pulse 1.4s ease infinite; }
-@keyframes pulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:0.4; transform:scale(0.7); } }
-
-.hero h1 {
-    font-size: clamp(46px, 8vw, 88px); font-weight: 900; letter-spacing: -3px;
-    line-height: 1.04; user-select: none;
-    display: inline-block; animation: fadeUp 0.8s ease 0.1s both;
-    transition: transform 0.2s ease;
-}
-.hero h1:hover { transform: scale(1.02); }
-.subtitle { font-size: clamp(16px, 3vw, 21px); color: var(--muted); margin-top: 14px; animation: fadeUp 0.8s ease 0.2s both; }
-.hint { margin-top: 10px; font-size: 12px; color: var(--muted); opacity: 0.65; animation: fadeUp 0.8s ease 0.28s both; }
-.about-short { max-width: 640px; margin: 22px auto 0; color: var(--muted); font-size: 17px; animation: fadeUp 0.8s ease 0.35s both; }
-.buttons { margin-top: 34px; display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; animation: fadeUp 0.8s ease 0.45s both; }
-.version { margin-top: 26px; font-family: "Courier New", monospace; font-size: 12px; color: var(--muted); opacity: 0.7; }
-
-.btn-primary {
-    display: inline-flex; align-items: center; justify-content: center;
-    text-decoration: none;
-    background: var(--accent); color: var(--accent-text); font-size: 16px; font-weight: 600;
-    padding: 14px 28px; border-radius: 14px; cursor: pointer; border: 2px solid var(--accent);
-    box-shadow: var(--shadow);
-    transition: transform 0.3s ease, background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
-}
-.btn-primary:hover { transform: translateY(-3px); }
-
-/* ---------- Бегущая строка ---------- */
-.ticker { background: var(--ticker-bg); color: var(--ticker-text); overflow: hidden; padding: 13px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-.ticker-track { display: inline-block; white-space: nowrap; font-size: 16px; font-weight: 500; letter-spacing: 0.4px; animation: tickerMove 30s linear infinite; }
-.ticker-track span { margin-right: 40px; }
-@keyframes tickerMove { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-
-/* ---------- Секции ---------- */
-section { padding: 64px 0; }
-.section-title { font-size: clamp(26px, 4vw, 34px); font-weight: 800; margin-bottom: 8px; text-align: center; letter-spacing: -1px; }
-.section-num { display: block; text-align: center; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: 4px; margin-bottom: 6px; }
-.section-sub { text-align: center; max-width: 640px; margin: 0 auto 36px; color: var(--muted); font-size: 16px; }
-
-.avatar {
-    display: flex; align-items: center; justify-content: center;
-    width: 120px; height: 120px; margin: 12px auto 22px; border-radius: 50%;
-    background: var(--card); border: 2px solid var(--border); box-shadow: var(--shadow);
-    font-size: 40px; font-weight: 900; letter-spacing: -3px; user-select: none;
-}
-
-/* ---------- Карточки ---------- */
-.cards, .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
-.card, .mini-card, .skill-card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 20px;
-    padding: 30px 26px; box-shadow: var(--shadow); position: relative; overflow: hidden;
-    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
-}
-.card::before, .mini-card::before, .skill-card::before {
-    content: ""; position: absolute; top: 0; left: 0; width: 40px; height: 40px;
-    border-radius: 20px 0 20px 0; background: var(--accent); opacity: 0.08; transition: opacity 0.3s ease;
-}
-.card:hover, .mini-card:hover, .skill-card:hover { transform: translateY(-8px); border-color: var(--text); }
-.card:hover::before, .mini-card:hover::before, .skill-card:hover::before { opacity: 1; }
-.card-icon {
-    width: 56px; height: 56px; border-radius: 14px; background: var(--accent); color: var(--accent-text);
-    display: flex; align-items: center; justify-content: center; margin-bottom: 18px; box-shadow: var(--shadow);
-    transition: transform 0.3s ease;
-}
-.card:hover .card-icon, .skill-card:hover .card-icon { transform: rotate(-6deg) scale(1.05); }
-.card-icon svg { width: 26px; height: 26px; }
-.card-tag { font-size: 12px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
-.card h3, .skill-card h3, .mini-card b { font-size: 20px; margin-bottom: 8px; display: block; }
-.card p, .skill-card p, .mini-card p { color: var(--muted); font-size: 15px; }
-.mini-card { padding: 24px; }
-
-/* ---------- Проекты ---------- */
-.filters { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 28px; }
-.filter {
-    background: var(--card); color: var(--muted); border: 1px solid var(--border);
-    border-radius: 50px; padding: 8px 18px; font-size: 13px; cursor: pointer;
-    transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
-}
-.filter:hover { border-color: var(--text); color: var(--text); }
-.filter.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
-
-.projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
-.project {
-    background: var(--card); border: 2px solid var(--border); border-radius: 20px;
-    overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column;
-    transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-    opacity: 0; transform: translateY(24px); animation: fadeUp 0.6s ease forwards;
-}
-.project:hover { transform: translateY(-6px); border-color: var(--text); box-shadow: 0 20px 44px rgba(0,0,0,0.16); }
-.project .shot { width: 100%; aspect-ratio: 16/9; object-fit: cover; object-position: top center; display: block; border-bottom: 1px solid var(--border); background: #05070d; }
-.project .body { padding: 24px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
-.project .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.project h3 { font-size: 21px; line-height: 1.25; }
-.status { background: var(--accent); color: var(--accent-text); font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 50px; white-space: nowrap; }
-.project p { color: var(--muted); font-size: 15px; }
-.tags { display: flex; flex-wrap: wrap; gap: 8px; }
-.tag { font-family: "Courier New", monospace; font-size: 11px; color: var(--muted); border: 1px solid var(--border); padding: 3px 9px; border-radius: 50px; }
-.project .actions { margin-top: auto; display: flex; gap: 10px; flex-wrap: wrap; padding-top: 8px; }
-.link-btn {
-    display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
-    background: none; border: 1px solid var(--border); color: var(--text);
-    padding: 9px 16px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer;
-    transition: border-color 0.3s ease, background 0.3s ease, color 0.3s ease;
-}
-.link-btn:hover { border-color: var(--text); background: var(--accent); color: var(--accent-text); }
-.counter { font-size: 12px; color: var(--muted); }
-
-/* ---------- Путь ---------- */
-.timeline { list-style: none; max-width: 760px; margin: 0 auto; position: relative; }
-.timeline::before { content: ""; position: absolute; left: 23px; top: 8px; bottom: 8px; width: 1px; background: var(--border); }
-.timeline li { display: flex; gap: 24px; padding: 0 0 28px; position: relative; }
-.timeline li:last-child { padding-bottom: 0; }
-.step {
-    flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--accent); color: var(--accent-text);
-    display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; z-index: 1;
-}
-.timeline h3 { font-size: 19px; margin-bottom: 4px; }
-.timeline p { color: var(--muted); font-size: 15px; }
-
-/* ---------- Ссылки ---------- */
-.socials { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
-.social-btn {
-    display: inline-flex; align-items: center; padding: 13px 24px; border-radius: 14px;
-    background: var(--card); border: 1px solid var(--border); color: var(--text);
-    text-decoration: none; font-weight: 600; box-shadow: var(--shadow);
-    transition: transform 0.3s ease, border-color 0.3s ease, background 0.3s ease, color 0.3s ease;
-}
-.social-btn:hover { transform: translateY(-3px); border-color: var(--text); background: var(--accent); color: var(--accent-text); }
-#github-hint { text-align: center; margin-top: 22px; }
-
-/* ---------- Подвал ---------- */
-footer { border-top: 1px solid var(--border); padding: 30px 0; text-align: center; color: var(--muted); font-size: 14px; }
-
-/* ---------- Модальное окно ---------- */
-.modal { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; }
-.modal-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.72); backdrop-filter: blur(4px); }
-.modal-card {
-    position: relative; width: min(760px, 100%); max-height: 88vh; overflow-y: auto;
-    background: var(--bg); border: 1px solid var(--border); border-radius: 20px;
-    padding: 30px; box-shadow: var(--shadow); animation: pop 0.3s ease;
-}
-.modal-card img { width: 100%; border-radius: 12px; border: 1px solid var(--border); display: block; margin: 18px 0; }
-.modal-body h4 { margin-top: 18px; font-size: 16px; }
-.modal-body p { color: var(--muted); font-size: 15px; margin-top: 6px; }
-.modal-close { position: absolute; top: 14px; right: 18px; background: none; border: none; color: var(--text); font-size: 30px; cursor: pointer; line-height: 1; }
-.modal-links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
-@keyframes pop { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
-
-/* ---------- Эффекты ---------- */
-.burst { position: fixed; left: 0; top: 0; width: 7px; height: 7px; border-radius: 50%; z-index: 998; pointer-events: none; transform: translate(-50%,-50%); animation: burstFly 0.55s ease-out forwards; }
-@keyframes burstFly { to { transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(0.25); opacity: 0; } }
-.particle { position: fixed; top: -6vh; z-index: 1; pointer-events: none; background: var(--accent); border-radius: 2px; opacity: 0.22; animation: leafFall linear infinite; }
 .particle.circle { border-radius: 50%; }
-@keyframes leafFall { 0% { transform: translate3d(0,-6vh,0) rotate(0deg); } 100% { transform: translate3d(var(--sway, 40px), 112vh, 0) rotate(340deg); } }
-.reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
-.reveal.visible { opacity: 1; transform: translateY(0); }
-@keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes leafFall {
+    0%   { transform: translate3d(0, -6vh, 0) rotate(0deg); }
+    100% { transform: translate3d(var(--sway, 40px), 112vh, 0) rotate(340deg); }
+}
 
-/* ---------- Адаптивность ---------- */
+/* ---------- Адаптив ---------- */
 @media (max-width: 760px) {
-    .nav-links a { display: none; }
-    .hero { padding: 70px 0 60px; }
-    section { padding: 44px 0; }
-    .rgb-panel { right: 8px; width: min(268px, calc(100vw - 16px)); }
-    .modal-card { padding: 24px 18px; }
-    .timeline::before { left: 23px; }
+    .topbar-right span:not(.status-dot) { display: none; }
+    .desktop-icons { top: 44px; left: 6px; right: 6px; bottom: auto; width: auto; height: 88px; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; }
+    .desktop-icon { flex: none; width: 78px; padding: 5px 2px; }
+    .desktop-icon-glyph { width: 38px; height: 34px; font-size: 16px; }
+    .desktop-icon-label { font-size: 10px; }
+    .windows-layer { inset: 138px 6px 48px; }
+    .window { width: 100%; height: 100%; min-height: 0; }
+    .win-body { padding: 16px; }
+    .task-btn { max-width: 96px; }
 }
 @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

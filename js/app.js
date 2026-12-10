@@ -1,269 +1,674 @@
 /* =========================================================
-   Portfolio 2.0 — данные и поведение.
-   Чтобы добавить пятый проект, просто добавьте объект в PROJECTS.
+   D.K. OS — виртуальный рабочий стол с окнами и приложениями.
+   Все данные о проектах лежат в массиве PROJECTS.
    ========================================================= */
 
 const PROJECTS = [
     {
         num: "01",
         title: "Мой первый сайт",
-        status: "старт",
-        filter: "web",
         image: "assets/project-site.jpeg",
-        short: "Самая первая страница, с которой начался путь в веб-разработку. Моно-дизайн, точечная сетка и RGB-пикер.",
+        short: "Первая страница, с которой начался путь в веб-разработку. Моно-дизайн, точечная сетка, RGB-пикер.",
         tags: ["HTML", "CSS", "JavaScript", "AI Coding"],
-        task: "Создать первый персональный сайт: рассказать о себе и показать, чему учусь.",
-        solution: "Одна страница на HTML/CSS/JavaScript с чёрно-белой палитрой, бегущей строкой и интерактивными мелочами.",
-        result: "Сайт стал основой для этого портфолио — дизайн и настройки цвета сохранены.",
-        learned: "Структура документа, CSS-переменные, адаптивность, базовые события JavaScript.",
-        changed: "Добавил RGB-пикер с каналом прозрачности, частицы на фоне и эффект отклика при нажатии.",
-        demo: "projects/first-site/index.html",
-        demoLabel: "Открыть"
+        learned: "Структура страницы, CSS-переменные, адаптив и события JavaScript.",
+        changed: "Добавил RGB-пикер с прозрачностью, частицы на фоне и отклик при нажатии.",
+        demo: "projects/first-site/index.html"
     },
     {
         num: "02",
         title: "NEON DEPTHS",
-        status: "игра",
-        filter: "game",
         image: "assets/project-game.jpeg",
-        short: "Реалтайм-арена на Canvas: волны дронов, прокачка, уровни, лут и звук через Web Audio.",
-        tags: ["JavaScript", "Canvas", "Web Audio", "События"],
-        task: "Сделать браузерную игру, в которую интересно играть: движение, стрельба, враги и развитие.",
-        solution: "Игровой цикл на requestAnimationFrame, управление WASD/мышью, волны врагов, система уровней и улучшений.",
-        result: "Игра работает прямо в браузере: можно спускаться глубже, выбирать импланты и ультимейты каждые 10 уровней.",
-        learned: "Функции, события, collision-логика, генерация врагов, синтез звука без внешних файлов.",
-        changed: "Добавил меню улучшений при повышении уровня, три типа имплантов, ультимейты и собственную музыку через Web Audio.",
-        demo: "projects/game/game.html",
-        demoLabel: "Открыть"
+        short: "Реалтайм-арена на Canvas: волны дронов, уровни, улучшения, лут и звук через Web Audio.",
+        tags: ["JavaScript", "Canvas", "Web Audio"],
+        learned: "Игровой цикл, обработка ввода, столкновения и синтез звука без внешних файлов.",
+        changed: "Добавил выбор улучшений при повышении уровня, импланты и ультимейты.",
+        demo: "projects/game/game.html"
     },
     {
         num: "03",
-        title: "Habit RPG — трекер привычек",
-        status: "локально",
-        filter: "web",
+        title: "Habit RPG",
         image: "assets/project-habits.jpeg",
-        short: "Трекер привычек с сеткой дней, сериями и прогрессом за 30 дней. Данные хранятся в браузере.",
+        short: "Трекер привычек с сеткой дней, сериями и прогрессом. Данные хранятся в localStorage.",
         tags: ["HTML", "CSS", "JavaScript", "JSON", "localStorage"],
-        task: "Создать приложение, которое помогает отмечать привычки по дням и видеть прогресс.",
-        solution: "Список привычек с иконками, сетка последних дней, расчёт серий и процента выполнения, страницы «Прогресс» и «Мотивация».",
-        result: "Привычки и отметки сохраняются между перезагрузками; каждая серия в 7 дней отмечается поздравлением.",
-        learned: "JSON, localStorage, рендер интерфейса из данных, работа с датами и производными метриками.",
-        changed: "Добавил общий прогресс, поздравление каждые 7 дней, RGB-палитру и звуковые эффекты.",
-        demo: "projects/habit-tracker/habits.html",
-        demoLabel: "Открыть"
+        learned: "Хранение данных в браузере, рендер интерфейса из массива и работа с датами.",
+        changed: "Добавил общий прогресс, поздравление каждые 7 дней и RGB-палитру.",
+        demo: "projects/habit-tracker/habits.html"
     },
     {
         num: "04",
         title: "Telegram Smart Tasks",
-        status: "облако",
-        filter: "cloud",
         image: "assets/project-smart-web.png",
-        extraImage: "assets/project-smart-tg.png",
-        short: "Сайт и Telegram-бот работают с одними данными в Google Sheets: статистика, стрики и колесо баланса.",
-        tags: ["Apps Script", "Google Sheets", "Telegram API", "Webhook", "SVG"],
-        task: "Сделать облачный трекер с двумя интерфейсами — веб и Telegram — и общим источником данных.",
-        solution: "Google Apps Script как backend, Google Sheets как хранилище, HtmlService для сайта и webhook для бота.",
-        result: "Изменения сразу видны и на сайте, и в боте; есть стрики, статистика за 7/30 дней и колесо баланса по 8 сферам.",
-        learned: "API и webhook, серверные функции, безопасное хранение токенов, миграция схемы данных без потери истории.",
-        changed: "Сам добавил getStats() со стриками, категории и авто-классификацию, колесо баланса, команды /stats и /wheel, мягкое удаление и исправление часового пояса в AI-экспорте.",
-        demo: "https://script.google.com/macros/s/AKfycbw5F4qovI435KKTVdMyem-8aas6rgNCRQYZFXfqv7F0SW_0v0FDYQZOSGkDtGH_MTu3/exec",
-        demoLabel: "Открыть"
+        short: "Сайт и Telegram-бот работают с одними данными в Google Sheets: статистика, стрики, колесо баланса.",
+        tags: ["Apps Script", "Sheets", "Telegram API", "Webhook"],
+        learned: "API и webhook, серверные функции, безопасное хранение токенов.",
+        changed: "Сам добавил стрики, категории, колесо баланса и команды /stats, /wheel.",
+        demo: "https://script.google.com/macros/s/AKfycbw5F4qovI435KKTVdMyem-8aas6rgNCRQYZFXfqv7F0SW_0v0FDYQZOSGkDtGH_MTu3/exec"
     }
 ];
 
 const SKILLS = [
-    { glyph: "</>", title: "HTML + CSS", text: "Семантическая вёрстка, адаптив, CSS-переменные и анимации." },
-    { glyph: "JS", title: "JavaScript", text: "Функции, события, DOM, работа с массивами и объектами." },
-    { glyph: "◫", title: "Canvas API", text: "Игровой цикл, отрисовка и обработка ввода в NEON DEPTHS." },
-    { glyph: "{}", title: "JSON + localStorage", text: "Сохранение данных привычек прямо в браузере." },
-    { glyph: "⇄", title: "API + Webhook", text: "Telegram Bot API, google.script.run, обмен данными между сервисами." },
-    { glyph: "▤", title: "Sheets + SVG", text: "Облачное хранилище, статистика, кольцо прогресса и колесо баланса." }
+    ["</>", "HTML + CSS", "Вёрстка, адаптив, переменные и анимации."],
+    ["JS", "JavaScript", "Функции, события, DOM и работа с данными."],
+    ["◫", "Canvas API", "Отрисовка и игровой цикл в NEON DEPTHS."],
+    ["{}", "JSON + localStorage", "Сохранение привычек в браузере."],
+    ["⇄", "API + Webhook", "Telegram Bot API и google.script.run."],
+    ["▤", "Sheets + SVG", "Хранилище, статистика и колесо баланса."]
 ];
 
 const GOALS = [
-    { glyph: "▶", title: "MovieMatch", text: "Сервис рекомендаций фильмов на основе внешних API и обработки данных." },
-    { glyph: "py", title: "Python + SQLite", text: "Локальные приложения и база данных вместо таблицы." },
-    { glyph: "⌁", title: "REST API", text: "Собственный backend и понимание HTTP-запросов." },
-    { glyph: "#", title: "TypeScript", text: "Более строгий JavaScript и компонентный подход." }
+    ["▶", "MovieMatch", "Рекомендации фильмов через внешние API."],
+    ["py", "Python + SQLite", "Локальные приложения и настоящая БД."],
+    ["⌁", "REST API", "Собственный backend и HTTP."],
+    ["#", "TypeScript", "Более строгий JavaScript."]
 ];
 
-const TICKER = [
-    "// AI написал, я проверил",
-    "// 90% работы — это поиск опечатки",
-    "// баги не уходят, баги спят",
-    "// у меня «оно работало» на компьютере",
-    "// код не работает? а кто работает?",
-    "// лучший дебаггер — это сон",
-    "// четыре проекта, один репозиторий",
-    "// сделано с помощью AI, понято вручную"
-];
+// Ссылки на профили можно заполнить здесь.
+const LINKS = { github: "", telegram: "", email: "" };
 
-// Добавьте свои ссылки здесь — они появятся в разделе «Мои ссылки».
-const LINKS = {
-    github: "",   // например: https://github.com/username
-    telegram: "", // например: https://t.me/username
-    email: ""     // например: mailto:you@example.com
-};
-
-/* ---------- Утилиты ---------- */
 const $ = (id) => document.getElementById(id);
 
-function iconSvg(glyph) {
-    return '<div class="card-icon"><span class="mono" style="font-size:18px;font-weight:700">' + glyph + '</span></div>';
+/* ---------- Интерактивные звуки: Web Audio, без внешних файлов ---------- */
+let audioCtx = null;
+let soundOn = true;
+try { soundOn = localStorage.getItem("dkos-sound") !== "off"; } catch (e) {}
+let lastClickSound = 0;
+let lastHoverSound = 0;
+let lastScrollSound = 0;
+let lastKeySound = 0;
+let userInteracted = false;
+document.addEventListener("pointerdown", function () { userInteracted = true; }, { once: true });
+document.addEventListener("keydown", function () { userInteracted = true; }, { once: true });
+
+function ensureAudio() {
+    if (!soundOn) return null;
+    if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        audioCtx = new Ctx();
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
 }
 
-function renderSkills() {
-    $("skills-grid").innerHTML = SKILLS.map(function (s) {
-        return '<div class="skill-card">' + iconSvg(s.glyph) +
-            '<span class="card-tag">// skill</span><h3>' + s.title + '</h3><p>' + s.text + '</p></div>';
+function blip(freq, dur, type, vol, slideTo) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    gain.gain.setValueAtTime(vol, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+}
+
+function sound(kind) {
+    if (!userInteracted) return;
+    const now = Date.now();
+    if (kind === "click") {
+        if (now - lastClickSound < 60) return;
+        lastClickSound = now;
+        blip(880, 0.06, "square", 0.025, 520);
+    } else if (kind === "open") {
+        blip(520, 0.09, "triangle", 0.03, 780);
+    } else if (kind === "close") {
+        blip(420, 0.08, "sine", 0.025, 240);
+    } else if (kind === "hover") {
+        if (now - lastHoverSound < 120) return;
+        lastHoverSound = now;
+        blip(660, 0.04, "sine", 0.014);
+    } else if (kind === "scroll") {
+        if (now - lastScrollSound < 140) return;
+        lastScrollSound = now;
+        blip(240, 0.025, "triangle", 0.012, 300);
+    } else if (kind === "key") {
+        if (now - lastKeySound < 35) return;
+        lastKeySound = now;
+        blip(1200, 0.018, "square", 0.01);
+    } else if (kind === "toggle") {
+        blip(330, 0.07, "triangle", 0.025, 660);
+    }
+}
+
+const soundBtn = $("sound-toggle");
+function syncSoundButton() {
+    soundBtn.classList.toggle("muted", !soundOn);
+    soundBtn.title = soundOn ? "Выключить звук" : "Включить звук";
+    soundBtn.setAttribute("aria-label", soundBtn.title);
+}
+soundBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    soundOn = !soundOn;
+    try { localStorage.setItem("dkos-sound", soundOn ? "on" : "off"); } catch (err) {}
+    syncSoundButton();
+    if (soundOn) sound("toggle");
+});
+syncSoundButton();
+
+/* ---------- Содержимое окон ---------- */
+function welcomeContent() {
+    return `
+        <p class="section-num">// system readme</p>
+        <h2>Добро пожаловать в D.K. OS</h2>
+        <p>Это портфолио Данила Кольцова, собранное как виртуальный рабочий стол. Откройте папку «Проекты», чтобы посмотреть работы, или запустите терминал и введите <span class="mono">help</span>.</p>
+        <div class="grid">
+            <div class="tile"><div class="tile-glyph">▤</div><h3>Проекты</h3><p>Четыре работы с реальными скриншотами и демо.</p></div>
+            <div class="tile"><div class="tile-glyph">&gt;_</div><h3>Терминал</h3><p>Команды about, skills, projects, open, theme.</p></div>
+            <div class="tile"><div class="tile-glyph">⚙</div><h3>Настройки</h3><p>Тема и цвет интерфейса.</p></div>
+        </div>
+        <div class="actions">
+            <button class="app-btn" data-open="projects-folder">Открыть проекты</button>
+            <button class="app-btn ghost" data-open="terminal">Открыть терминал</button>
+        </div>`;
+}
+
+function aboutContent() {
+    return `
+        <p class="section-num">01 / пользователь</p>
+        <h2>Обо мне</h2>
+        <div class="avatar">ДК</div>
+        <p>Мне 19 лет. Интересуюсь играми, технологиями и искусственным интеллектом. Учусь создавать собственные приложения и автоматизации с помощью AI — проверяю код, исправляю ошибки и добавляю своё.</p>
+        <div class="grid">
+            <div class="tile"><span class="card-tag">сейчас</span><h3>Учусь</h3><p>Frontend, API и работа с данными.</p></div>
+            <div class="tile"><span class="card-tag">интерес</span><h3>Игры и AI</h3><p>Делаю то, во что интересно играть самому.</p></div>
+            <div class="tile"><span class="card-tag">подход</span><h3>AI как помощник</h3><p>AI пишет, я проверяю и дорабатываю.</p></div>
+        </div>`;
+}
+
+function skillsContent() {
+    return `
+        <p class="section-num">02 / установленное ПО</p>
+        <h2>Навыки и технологии</h2>
+        <p>Только то, что реально использовал в проектах.</p>
+        <div class="grid">${SKILLS.map(function (s) {
+            return '<div class="tile"><div class="tile-glyph">' + s[0] + '</div><h3>' + s[1] + '</h3><p>' + s[2] + '</p></div>';
+        }).join("")}</div>`;
+}
+
+function projectsFolderContent() {
+    return `
+        <p class="section-num">03 / папка</p>
+        <h2>Мои проекты</h2>
+        <p>Двойной клик по файлу откроет разбор проекта. На телефоне — один тап.</p>
+        <div class="file-grid">${PROJECTS.map(function (p) {
+            return '<button class="file-item" data-open="project-' + p.num + '">' +
+                '<img src="' + p.image + '" alt="' + p.title + '" loading="lazy">' +
+                '<span>' + p.num + '. ' + p.title + '</span></button>';
+        }).join("")}</div>`;
+}
+
+function projectContent(p) {
+    return `
+        <p class="section-num">// проект ${p.num}</p>
+        <h2>${p.title}</h2>
+        <img class="project-hero" src="${p.image}" alt="Скриншот: ${p.title}">
+        <p>${p.short}</p>
+        <div>${p.tags.map(function (t) { return '<span class="tag">' + t + '</span>'; }).join("")}</div>
+        <h4>Чему научился</h4><p>${p.learned}</p>
+        <h4>Что изменил самостоятельно</h4><p>${p.changed}</p>
+        <div class="actions">
+            <a class="app-btn" href="${p.demo}" target="_blank" rel="noopener">Открыть ↗</a>
+            <button class="app-btn ghost" data-open="projects-folder">Все проекты</button>
+        </div>`;
+}
+
+function pathContent() {
+    const steps = [
+        ["01", "Первый сайт", "HTML, CSS, JavaScript и первый опыт с AI-помощником."],
+        ["02", "Браузерная игра", "Функции, события, игровой цикл на Canvas."],
+        ["03", "Трекер привычек", "JSON, localStorage, серии и прогресс."],
+        ["04", "Облачный трекер", "Apps Script, таблица и Telegram-бот с общими данными."]
+    ];
+    return `
+        <p class="section-num">04 / журнал</p>
+        <h2>Мой путь</h2>
+        <ul class="timeline">${steps.map(function (s) {
+            return '<li><span class="step">' + s[0] + '</span><div><h3>' + s[1] + '</h3><p>' + s[2] + '</p></div></li>';
+        }).join("")}</ul>`;
+}
+
+function goalsContent() {
+    return `
+        <p class="section-num">05 / планы</p>
+        <h2>Следующие цели</h2>
+        <p>Это планы, а не сделанные проекты.</p>
+        <div class="grid">${GOALS.map(function (g) {
+            return '<div class="tile"><div class="tile-glyph">' + g[0] + '</div><h3>' + g[1] + '</h3><p>' + g[2] + '</p></div>';
+        }).join("")}</div>`;
+}
+
+function linksContent() {
+    const items = PROJECTS.map(function (p) {
+        return '<a class="app-btn ghost" href="' + p.demo + '" target="_blank" rel="noopener">' + p.num + '. ' + p.title + ' ↗</a>';
+    });
+    if (LINKS.github) items.push('<a class="app-btn ghost" href="' + LINKS.github + '" target="_blank" rel="noopener">GitHub ↗</a>');
+    if (LINKS.telegram) items.push('<a class="app-btn ghost" href="' + LINKS.telegram + '" target="_blank" rel="noopener">Telegram ↗</a>');
+    if (LINKS.email) items.push('<a class="app-btn ghost" href="' + LINKS.email + '">Почта</a>');
+    return `
+        <p class="section-num">06 / сеть</p>
+        <h2>Мои ссылки</h2>
+        <div class="actions">${items.join("")}</div>
+        <p style="margin-top:18px">${LINKS.github ? "// профили добавлены" : "// GitHub и Telegram можно добавить в объект LINKS в js/app.js"}</p>`;
+}
+
+function terminalContent() {
+    return `
+        <div class="console" id="console-out"><span class="dim">D.K. OS [версия 2.0]</span>\n<span class="dim">Введите help, чтобы увидеть команды.</span>\n\n</div>
+        <div class="console-input"><span>&gt;</span><input id="terminal-input" autocomplete="off" spellcheck="false" placeholder="команда..."></div>`;
+}
+
+function settingsContent() {
+    return `
+        <p class="section-num">// настройки системы</p>
+        <h2>Внешний вид</h2>
+        <div class="setting-row">
+            <div><h3>Тема</h3><p style="margin:0">Светлая или тёмная. Выбор сохраняется.</p></div>
+            <button class="mini-btn" id="settings-theme">Переключить</button>
+        </div>
+        <div class="setting-row">
+            <div class="rgb-panel-compact">
+                <p class="rgb-title">// цвет акцента</p>
+                <div class="pick-square" id="pick-square">
+                    <div class="sv-s"></div><div class="sv-v"></div><div class="pick-handle" id="pick-handle"></div>
+                </div>
+                <input type="range" id="hue" min="0" max="360" value="0" title="Оттенок">
+                <input class="code-input" id="rgb-code" value="#0c0c0c" spellcheck="false">
+            </div>
+            <button class="mini-btn" id="rgb-reset">Сброс</button>
+        </div>
+        <div class="setting-row">
+            <div><h3>Иконки</h3><p style="margin:0">Перетаскивайте их мышкой. Положение сохраняется.</p></div>
+            <button class="mini-btn" id="icons-reset">Сбросить</button>
+        </div>`;
+}
+
+const APPS = {
+    welcome: { title: "readme.txt", glyph: "≡", build: welcomeContent },
+    about: { title: "Обо мне", glyph: "DK", build: aboutContent },
+    skills: { title: "Навыки", glyph: "{}", build: skillsContent },
+    "projects-folder": { title: "Проекты", glyph: "▤", build: projectsFolderContent },
+    "project-01": { title: "01 — Мой первый сайт", build: function () { return projectContent(PROJECTS[0]); } },
+    "project-02": { title: "02 — NEON DEPTHS", build: function () { return projectContent(PROJECTS[1]); } },
+    "project-03": { title: "03 — Habit RPG", build: function () { return projectContent(PROJECTS[2]); } },
+    "project-04": { title: "04 — Telegram Smart Tasks", build: function () { return projectContent(PROJECTS[3]); } },
+    path: { title: "Мой путь", glyph: "↗", build: pathContent },
+    goals: { title: "Следующие цели", glyph: "◎", build: goalsContent },
+    links: { title: "Ссылки", glyph: "@", build: linksContent },
+    terminal: { title: "Терминал", glyph: ">_", build: terminalContent, onMount: initTerminal },
+    settings: { title: "Настройки", glyph: "⚙", build: settingsContent, onMount: initSettings }
+};
+
+const DESKTOP_ICONS = ["welcome", "about", "skills", "projects-folder", "path", "goals", "links", "terminal", "settings"];
+
+/* ---------- Окна ---------- */
+const layers = $("windows");
+const taskButtons = $("task-buttons");
+const openWindows = new Map();
+let zTop = 20;
+let cascade = 0;
+
+function focusWindow(id) {
+    const rec = openWindows.get(id);
+    if (!rec) return;
+    rec.el.style.zIndex = ++zTop;
+    document.querySelectorAll(".window").forEach(function (w) { w.classList.toggle("active", w === rec.el); });
+    taskButtons.querySelectorAll(".task-btn").forEach(function (b) { b.classList.toggle("active", b.dataset.win === id); });
+}
+
+function openApp(id) {
+    const app = APPS[id];
+    if (!app) return;
+    sound("open");
+    $("start-menu").hidden = true;
+    if (openWindows.has(id)) {
+        const rec = openWindows.get(id);
+        rec.el.classList.remove("minimized");
+        focusWindow(id);
+        return;
+    }
+
+    const el = document.createElement("div");
+    el.className = "window";
+    el.dataset.id = id;
+    el.innerHTML =
+        '<div class="win-title"><span class="win-title-text">' + app.title + '</span>' +
+        '<button class="win-btn" data-act="min" title="Свернуть">−</button>' +
+        '<button class="win-btn" data-act="close" title="Закрыть">×</button></div>' +
+        '<div class="win-body">' + app.build() + '</div>';
+    layers.appendChild(el);
+
+    const offset = (cascade++ % 6) * 26;
+    const maxX = Math.max(4, layers.clientWidth - el.offsetWidth - 8);
+    const maxY = Math.max(4, layers.clientHeight - el.offsetHeight - 8);
+    el.style.left = Math.min((window.innerWidth < 760 ? 8 : 230) + offset, maxX) + "px";
+    el.style.top = Math.min(30 + offset, maxY) + "px";
+
+    el.querySelector(".win-title").addEventListener("pointerdown", function (e) {
+        if (e.target.closest(".win-btn")) return;
+        focusWindow(id);
+        const rect = layers.getBoundingClientRect();
+        const startX = e.clientX, startY = e.clientY;
+        const x0 = el.offsetLeft, y0 = el.offsetTop;
+        this.setPointerCapture(e.pointerId);
+        function move(ev) {
+            const nx = Math.max(0, Math.min(x0 + ev.clientX - startX, rect.width - el.offsetWidth));
+            const ny = Math.max(0, Math.min(y0 + ev.clientY - startY, rect.height - el.offsetHeight));
+            el.style.left = nx + "px";
+            el.style.top = ny + "px";
+        }
+        function up() {
+            this.removeEventListener("pointermove", move);
+            this.removeEventListener("pointerup", up);
+        }
+        this.addEventListener("pointermove", move);
+        this.addEventListener("pointerup", up);
+    });
+
+    el.querySelectorAll(".win-btn").forEach(function (btn) {
+        btn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            if (btn.dataset.act === "close") { sound("close"); closeWindow(id); }
+            else {
+                sound("close");
+                el.classList.add("minimized");
+                taskButtons.querySelector('[data-win="' + id + '"]').classList.remove("active");
+            }
+        });
+    });
+
+    const taskBtn = document.createElement("button");
+    taskBtn.className = "task-btn active";
+    taskBtn.dataset.win = id;
+    taskBtn.textContent = app.title;
+    taskBtn.addEventListener("click", function () {
+        const rec = openWindows.get(id);
+        if (!rec) return;
+        if (rec.el.classList.contains("minimized")) {
+            rec.el.classList.remove("minimized");
+            focusWindow(id);
+        } else if (rec.el.classList.contains("active")) {
+            rec.el.classList.add("minimized");
+            taskBtn.classList.remove("active");
+        } else {
+            focusWindow(id);
+        }
+    });
+    taskButtons.appendChild(taskBtn);
+
+    openWindows.set(id, { el: el, title: app.title });
+    focusWindow(id);
+    if (app.onMount) app.onMount(el);
+}
+
+function closeWindow(id) {
+    const rec = openWindows.get(id);
+    if (!rec) return;
+    rec.el.remove();
+    const btn = taskButtons.querySelector('[data-win="' + id + '"]');
+    if (btn) btn.remove();
+    openWindows.delete(id);
+}
+
+/* ---------- Иконки рабочего стола и меню ---------- */
+function renderDesktop() {
+    $("desktop-icons").innerHTML = DESKTOP_ICONS.map(function (id) {
+        const app = APPS[id];
+        return '<button class="desktop-icon" data-open="' + id + '" title="Открыть: ' + app.title + '">' +
+            '<span class="desktop-icon-glyph">' + (app.glyph || "▤") + '</span>' +
+            '<span class="desktop-icon-label">' + app.title + '</span></button>';
+    }).join("");
+
+    $("start-apps").innerHTML = DESKTOP_ICONS.map(function (id) {
+        const app = APPS[id];
+        return '<button class="start-item" data-open="' + id + '"><span class="glyph">' +
+            (app.glyph || "▤") + '</span>' + app.title + '</button>';
     }).join("");
 }
 
-function renderGoals() {
-    $("goals-grid").innerHTML = GOALS.map(function (g, i) {
-        return '<div class="card">' + iconSvg(g.glyph) +
-            '<span class="card-tag">next[' + i + ']</span><h3>' + g.title + '</h3><p>' + g.text + '</p></div>';
-    }).join("");
+/* ---------- Перетаскивание иконок ---------- */
+const ICON_POS_KEY = "dkos-icon-pos-v2";
+let lastIconDrag = 0;
+
+function iconPositions() {
+    try { return JSON.parse(localStorage.getItem(ICON_POS_KEY) || "{}"); } catch (e) { return {}; }
 }
 
-function renderTicker() {
-    const items = TICKER.concat(TICKER).map(function (t) { return "<span>" + t + "</span>"; }).join("");
-    $("ticker-track").innerHTML = items;
+function saveIconPositions() {
+    const data = {};
+    document.querySelectorAll(".desktop-icon").forEach(function (el) {
+        data[el.dataset.open] = {
+            x: Math.round(parseFloat(el.style.left) || 0),
+            y: Math.round(parseFloat(el.style.top) || 0)
+        };
+    });
+    try { localStorage.setItem(ICON_POS_KEY, JSON.stringify(data)); } catch (e) {}
 }
 
-/* ---------- Проекты и фильтр ---------- */
-const FILTERS = [
-    { id: "all", label: "все проекты" },
-    { id: "web", label: "веб" },
-    { id: "game", label: "игра" },
-    { id: "cloud", label: "API / облако" }
-];
+function clampIcon(el, x, y) {
+    const box = $("desktop-icons");
+    return {
+        x: Math.max(0, Math.min(x, box.clientWidth - el.offsetWidth)),
+        y: Math.max(0, Math.min(y, box.clientHeight - el.offsetHeight))
+    };
+}
 
-let currentFilter = "all";
+function placeIcons() {
+    const box = $("desktop-icons");
+    const saved = iconPositions();
+    const icons = Array.prototype.slice.call(box.querySelectorAll(".desktop-icon"));
 
-function renderFilters() {
-    $("filters").innerHTML = FILTERS.map(function (f) {
-        return '<button class="filter' + (f.id === currentFilter ? " active" : "") +
-            '" data-filter="' + f.id + '">' + f.label + "</button>";
-    }).join("");
-    $("filters").querySelectorAll(".filter").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-            currentFilter = btn.dataset.filter;
-            renderFilters();
-            renderProjects();
+    // Исходная раскладка задаётся явно: на широком экране два столбца,
+    // на узком — одна горизонтальная строка. Не зависит от flex-потока.
+    const twoColumns = box.clientWidth >= 200 && box.clientHeight >= 300;
+    const perColumn = twoColumns ? Math.ceil(icons.length / 2) : icons.length;
+    const flow = icons.map(function (el, i) {
+        if (twoColumns) {
+            return { x: i >= perColumn ? 112 : 0, y: (i % perColumn) * 84 };
+        }
+        return { x: i * 102, y: 0 };
+    });
+
+    icons.forEach(function (el, i) {
+        const pos = saved[el.dataset.open] || flow[i];
+        const fixed = clampIcon(el, pos.x, pos.y);
+        el.style.left = fixed.x + "px";
+        el.style.top = fixed.y + "px";
+        el.classList.add("placed");
+    });
+}
+
+function resetIconPositions() {
+    try { localStorage.removeItem(ICON_POS_KEY); } catch (e) {}
+    const box = $("desktop-icons");
+    box.querySelectorAll(".desktop-icon").forEach(function (el) {
+        el.classList.remove("placed");
+        el.style.left = "";
+        el.style.top = "";
+    });
+    void box.offsetHeight;
+    placeIcons();
+}
+
+function initIconDrag() {
+    document.querySelectorAll(".desktop-icon").forEach(function (el) {
+        el.addEventListener("pointerdown", function (e) {
+            if (e.button !== 0) return;
+            const x0 = el.offsetLeft, y0 = el.offsetTop;
+            const sx = e.clientX, sy = e.clientY;
+            let moved = false;
+            try { el.setPointerCapture(e.pointerId); } catch (err) {}
+
+            function move(ev) {
+                if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return;
+                if (!moved) { moved = true; el.classList.add("dragging"); }
+                const fixed = clampIcon(el, x0 + ev.clientX - sx, y0 + ev.clientY - sy);
+                el.style.left = fixed.x + "px";
+                el.style.top = fixed.y + "px";
+            }
+            function up() {
+                el.removeEventListener("pointermove", move);
+                el.removeEventListener("pointerup", up);
+                el.classList.remove("dragging");
+                if (moved) { lastIconDrag = Date.now(); saveIconPositions(); }
+            }
+            el.addEventListener("pointermove", move);
+            el.addEventListener("pointerup", up);
         });
     });
 }
 
-function renderProjects() {
-    const list = PROJECTS.filter(function (p) {
-        return currentFilter === "all" || p.filter === currentFilter;
+window.addEventListener("resize", function () {
+    document.querySelectorAll(".desktop-icon").forEach(function (el) {
+        const fixed = clampIcon(el, el.offsetLeft, el.offsetTop);
+        el.style.left = fixed.x + "px";
+        el.style.top = fixed.y + "px";
     });
-    $("projects-grid").innerHTML = list.map(function (p, i) {
-        return '<article class="project" data-title="' + p.title + '" style="animation-delay:' + (i * 0.08) + 's">' +
-            '<img class="shot" src="' + p.image + '" alt="Скриншот: ' + p.title + '" loading="lazy">' +
-            '<div class="body">' +
-            '<div class="head"><h3>' + p.title + '</h3><span class="status">' + p.status + "</span></div>" +
-            "<p>" + p.short + "</p>" +
-            '<div class="tags">' + p.tags.map(function (t) { return '<span class="tag">' + t + "</span>"; }).join("") + "</div>" +
-            '<div class="actions">' +
-            '<a class="link-btn" href="' + p.demo + '" target="_blank" rel="noopener">' + p.demoLabel + " ↗</a>" +
-            '<button class="link-btn" data-modal="' + p.num + '">Подробнее →</button>' +
-            "</div>" +
-            '<div class="counter">// проект ' + p.num + ' из 04</div>' +
-            "</div></article>";
-    }).join("");
-
-    $("projects-grid").querySelectorAll("[data-modal]").forEach(function (btn) {
-        btn.addEventListener("click", function () { openModal(btn.dataset.modal); });
-    });
-}
-
-/* ---------- Модальное окно ---------- */
-function openModal(num) {
-    const p = PROJECTS.find(function (item) { return item.num === num; });
-    if (!p) return;
-    $("modal-num").textContent = "// кейс " + p.num;
-    $("modal-title").textContent = p.title;
-    $("modal-img").src = p.image;
-    $("modal-img").alt = "Скриншот: " + p.title;
-    const rows = [
-        ["Задача", p.task], ["Решение", p.solution], ["Результат", p.result],
-        ["Чему научился", p.learned], ["Что изменил самостоятельно", p.changed]
-    ];
-    $("modal-body").innerHTML = rows.map(function (r) {
-        return "<h4>" + r[0] + "</h4><p>" + r[1] + "</p>";
-    }).join("") + (p.extraImage ? '<h4>Ещё один скриншот</h4><img src="' + p.extraImage + '" alt="Telegram-бот">' : "");
-    $("modal-links").innerHTML =
-        '<a class="link-btn" href="' + p.demo + '" target="_blank" rel="noopener">' + p.demoLabel + " ↗</a>";
-    $("modal").hidden = false;
-    document.body.style.overflow = "hidden";
-}
-
-function closeModal() {
-    $("modal").hidden = true;
-    document.body.style.overflow = "";
-}
-
-/* ---------- Ссылки ---------- */
-function renderLinks() {
-    const items = PROJECTS.map(function (p) {
-        return { label: p.num + ". " + p.title, url: p.demo };
-    });
-    items.push({ label: "README проекта", url: "README.md" });
-    if (LINKS.github) items.push({ label: "GitHub", url: LINKS.github });
-    if (LINKS.telegram) items.push({ label: "Telegram", url: LINKS.telegram });
-    if (LINKS.email) items.push({ label: "Почта", url: LINKS.email });
-    $("socials").innerHTML = items.map(function (l) {
-        return '<a class="social-btn" href="' + l.url + '" target="_blank" rel="noopener">' + l.label + "</a>";
-    }).join("");
-    $("github-hint").textContent = LINKS.github
-        ? "// все ссылки проверены"
-        : "// чтобы добавить GitHub/Telegram/почту, заполните объект LINKS в js/app.js";
-}
-
-/* ---------- Тема ---------- */
-const themeToggle = $("theme-toggle");
-themeToggle.addEventListener("click", function () {
-    document.body.classList.toggle("dark");
-    try { localStorage.setItem("portfolio-theme", document.body.classList.contains("dark") ? "dark" : "light"); } catch (e) {}
-    if (active) applyPaletteFromHSV();
 });
+
+document.addEventListener("dblclick", function (e) {
+    if (Date.now() - lastIconDrag < 300) return;
+    const el = e.target.closest("[data-open]");
+    if (el) openApp(el.dataset.open);
+});
+document.addEventListener("touchend", function (e) {
+    if (Date.now() - lastIconDrag < 300) return;
+    const el = e.target.closest("[data-open]");
+    if (el) { e.preventDefault(); openApp(el.dataset.open); }
+});
+document.addEventListener("click", function (e) {
+    if (Date.now() - lastIconDrag < 300) return;
+    sound("click");
+    const el = e.target.closest("[data-open]");
+    if (e.detail > 1 && el) return; // dblclick обработает сам
+    if (el && e.pointerType === "touch") return;
+    if (el && e.target.closest(".desktop-icon")) return; // только по двойному клику
+    if (el) openApp(el.dataset.open);
+
+    if (!e.target.closest("#start-menu") && !e.target.closest("#start-btn")) {
+        $("start-menu").hidden = true;
+    }
+});
+document.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && document.activeElement.matches("[data-open]")) {
+        openApp(document.activeElement.dataset.open);
+    }
+});
+
+$("start-btn").addEventListener("click", function (e) {
+    e.stopPropagation();
+    sound("click");
+    $("start-menu").hidden = !$("start-menu").hidden;
+});
+
+document.addEventListener("mouseover", function (e) {
+    if (!e.target.closest("button, a, .desktop-icon, .file-item, .task-btn")) return;
+    sound("hover");
+});
+
+layers.addEventListener("scroll", function () { sound("scroll"); }, true);
+
+function updateClock() {
+    $("clock").textContent = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+}
+updateClock();
+setInterval(updateClock, 20000);
+
+/* ---------- Терминал ---------- */
+function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+}
+
+function initTerminal(win) {
+    const out = win.querySelector("#console-out");
+    const input = win.querySelector("#terminal-input");
+    function print(text, cls) {
+        out.innerHTML += '<span class="' + (cls || "") + '">' + text + "</span>\n";
+        out.scrollTop = out.scrollHeight;
+    }
+    function run(raw) {
+        const line = raw.trim();
+        print('<span class="cmd">&gt; ' + esc(line) + "</span>");
+        if (!line) return;
+        const parts = line.split(/\s+/);
+        const cmd = parts[0].toLowerCase();
+        const arg = parts.slice(1).join(" ");
+
+        if (cmd === "help") {
+            print("доступные команды:");
+            print("  about        — о разработчике");
+            print("  skills       — технологии");
+            print("  projects     — список проектов");
+            print("  open <n>     — открыть проект 1..4 или папку проектов");
+            print("  theme        — переключить тему");
+            print("  whoami       — кто я");
+            print("  clear        — очистить экран");
+        } else if (cmd === "about" || cmd === "whoami") {
+            print("Данил Кольцов · начинающий AI-разработчик · 19 лет");
+        } else if (cmd === "skills") {
+            print(SKILLS.map(function (s) { return "  " + s[1]; }).join("\n"));
+        } else if (cmd === "projects") {
+            print(PROJECTS.map(function (p) { return "  " + p.num + ". " + p.title; }).join("\n"));
+        } else if (cmd === "open") {
+            const target = "project-" + arg.padStart(2, "0");
+            if (arg && APPS[target]) openApp(target);
+            else if (arg === "projects" || !arg) openApp("projects-folder");
+            else print("неизвестный проект. попробуйте: open 1", "dim");
+        } else if (cmd === "theme") {
+            toggleTheme();
+            print("тема переключена");
+        } else if (cmd === "clear") {
+            out.innerHTML = "";
+        } else if (cmd === "exit") {
+            closeWindow("terminal");
+        } else {
+            print("команда не найдена: " + esc(cmd) + " (help — список команд)", "dim");
+        }
+    }
+    input.addEventListener("keydown", function (e) {
+        if (e.key.length === 1 || e.key === "Backspace") sound("key");
+        if (e.key === "Enter") {
+            const value = input.value;
+            input.value = "";
+            sound("click");
+            run(value);
+        }
+    });
+    input.focus();
+}
+
+/* ---------- Тема и RGB ---------- */
+const themeToggle = $("theme-toggle");
+themeToggle.addEventListener("click", toggleTheme);
+
+function toggleTheme() {
+    document.body.classList.toggle("dark");
+    try { localStorage.setItem("dkos-theme", document.body.classList.contains("dark") ? "dark" : "light"); } catch (e) {}
+    if (typeof active !== "undefined" && active) applyPaletteFromHSV();
+    const btn = $("settings-theme");
+    if (btn) btn.textContent = document.body.classList.contains("dark") ? "Светлая" : "Тёмная";
+}
 
 (function initTheme() {
     try {
-        const saved = localStorage.getItem("portfolio-theme");
+        const saved = localStorage.getItem("dkos-theme");
         if (saved === "light") document.body.classList.remove("dark");
         if (saved === "dark") document.body.classList.add("dark");
     } catch (e) {}
 })();
 
-/* ---------- RGB-пикер (та же логика, что на первом сайте) ---------- */
-const rgbBtn = $("rgb-toggle");
-const rgbPanel = $("rgb-panel");
-const sq = $("pick-square");
-const handle = $("pick-handle");
-const hueSlider = $("hue");
-const codeInput = $("rgb-code");
-const opSlider = $("rgb-op");
-const swatchEl = $("rgb-swatch");
-const rgbaLabel = $("rgb-rgba");
 const overlay = $("rgb-overlay");
-
 const hsv = { h: 0, s: 1, v: 1 };
 let active = false;
-let alpha = 100;
 let dragging = false;
 
-rgbBtn.addEventListener("click", function (e) {
-    e.stopPropagation();
-    rgbPanel.classList.toggle("open");
-});
-document.addEventListener("click", function () { rgbPanel.classList.remove("open"); });
-
-function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 function toHex(v) { return v.toString(16).padStart(2, "0"); }
-
 function hsvToRgb(h, s, v) {
     h = ((h % 360) + 360) % 360 / 60;
     const i = Math.floor(h), f = h - i;
@@ -279,7 +684,6 @@ function hsvToRgb(h, s, v) {
     }
     return { r: Math.round(r * 255), g: Math.round(g * 255), b: Math.round(b * 255) };
 }
-
 function rgbToHsv(r, g, b) {
     r /= 255; g /= 255; b /= 255;
     const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
@@ -292,190 +696,108 @@ function rgbToHsv(r, g, b) {
     if (h < 0) h += 360;
     return { h: h, s: max === 0 ? 0 : d / max, v: max };
 }
-
 function paintSite(r, g, b) {
     const root = document.documentElement;
-    const a = alpha / 100;
     const solid = "#" + toHex(r) + toHex(g) + toHex(b);
-    const accent = alpha === 100 ? solid : "rgba(" + r + "," + g + "," + b + "," + a + ")";
     const brightness = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-    root.style.setProperty("--accent", accent);
+    root.style.setProperty("--accent", solid);
     root.style.setProperty("--accent-text", brightness > 0.55 ? "#0c0c0c" : "#ffffff");
-    root.style.setProperty("--glow", "rgba(" + r + "," + g + "," + b + "," + (0.22 * a).toFixed(3) + ")");
-    root.style.setProperty("--dot", "rgba(" + r + "," + g + "," + b + "," + (0.10 * a).toFixed(3) + ")");
+    root.style.setProperty("--glow", "rgba(" + r + "," + g + "," + b + ",0.22)");
+    root.style.setProperty("--dot", "rgba(" + r + "," + g + "," + b + ",0.10)");
     overlay.style.background = solid;
-    overlay.style.opacity = (0.5 * a).toFixed(3);
+    overlay.style.opacity = "0.35";
 }
-
 function syncPickerUI() {
+    const sq = $("pick-square");
+    if (!sq) return;
     const rgb = hsvToRgb(hsv.h, hsv.s, hsv.v);
     const solid = "#" + toHex(rgb.r) + toHex(rgb.g) + toHex(rgb.b);
-    sq.style.background = "hsl(" + hsv.h + ", 100%, 50%)";
-    handle.style.left = (hsv.s * sq.clientWidth) + "px";
-    handle.style.top = ((1 - hsv.v) * sq.clientHeight) + "px";
-    swatchEl.style.background = solid;
-    codeInput.value = solid.toUpperCase();
-    rgbaLabel.textContent = "rgba(" + rgb.r + "," + rgb.g + "," + rgb.b + "," + (alpha / 100).toFixed(2) + ")";
+    sq.style.background = "hsl(" + hsv.h + ",100%,50%)";
+    $("pick-handle").style.left = (hsv.s * sq.clientWidth) + "px";
+    $("pick-handle").style.top = ((1 - hsv.v) * sq.clientHeight) + "px";
+    $("rgb-code").value = solid.toUpperCase();
+    $("hue").value = hsv.h;
 }
-
 function applyPaletteFromHSV() {
     const rgb = hsvToRgb(hsv.h, hsv.s, hsv.v);
     paintSite(rgb.r, rgb.g, rgb.b);
     syncPickerUI();
 }
 
-function squareFromEvent(e) {
-    const rect = sq.getBoundingClientRect();
-    hsv.s = clamp((e.clientX - rect.left) / rect.width, 0, 1);
-    hsv.v = 1 - clamp((e.clientY - rect.top) / rect.height, 0, 1);
-}
+function initSettings(win) {
+    const sq = win.querySelector("#pick-square");
+    const hue = win.querySelector("#hue");
+    const code = win.querySelector("#rgb-code");
+    const themeBtn = win.querySelector("#settings-theme");
+    themeBtn.textContent = document.body.classList.contains("dark") ? "Светлая" : "Тёмная";
+    themeBtn.addEventListener("click", toggleTheme);
 
-sq.addEventListener("pointerdown", function (e) {
-    dragging = true; active = true;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    squareFromEvent(e); applyPaletteFromHSV();
-});
-sq.addEventListener("pointermove", function (e) {
-    if (dragging) { squareFromEvent(e); applyPaletteFromHSV(); }
-});
-["pointerup", "pointercancel"].forEach(function (t) {
-    sq.addEventListener(t, function () { dragging = false; });
-});
-hueSlider.addEventListener("input", function () {
-    hsv.h = Number(hueSlider.value); active = true; applyPaletteFromHSV();
-});
-opSlider.addEventListener("input", function () {
-    alpha = Number(opSlider.value); if (active) applyPaletteFromHSV();
-});
-codeInput.addEventListener("change", function () {
-    const parsed = parseColorInput();
-    if (parsed) {
-        const h = rgbToHsv(parsed.r, parsed.g, parsed.b);
-        hsv.h = h.h; hsv.s = h.s; hsv.v = h.v;
-        hueSlider.value = h.h; active = true;
+    function fromEvent(e) {
+        const rect = sq.getBoundingClientRect();
+        hsv.s = clamp((e.clientX - rect.left) / rect.width, 0, 1);
+        hsv.v = 1 - clamp((e.clientY - rect.top) / rect.height, 0, 1);
     }
-    applyPaletteFromHSV();
-});
-
-function parseColorInput() {
-    let str = codeInput.value.trim();
-    const lower = str.toLowerCase();
-    if (lower.charAt(0) === "#") {
-        let hexOnly = lower.slice(1);
-        if (hexOnly.length === 3) hexOnly = hexOnly.replace(/./g, function (c) { return c + c; });
-        if (/^[0-9a-f]{6}$/.test(hexOnly)) {
-            return {
-                r: parseInt(hexOnly.slice(0, 2), 16),
-                g: parseInt(hexOnly.slice(2, 4), 16),
-                b: parseInt(hexOnly.slice(4, 6), 16)
-            };
-        }
-    } else {
-        const m = str.match(/^rgb\s*\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/i);
-        const m2 = str.match(/^(\d{1,3})\s*[, ]\s*(\d{1,3})\s*[, ]\s*(\d{1,3})$/);
-        const mm = m || m2;
-        if (mm) {
-            return {
-                r: clamp(Number(mm[1]), 0, 255),
-                g: clamp(Number(mm[2]), 0, 255),
-                b: clamp(Number(mm[3]), 0, 255)
-            };
-        }
-    }
-    return null;
-}
-
-$("rgb-reset").addEventListener("click", function () {
-    const root = document.documentElement;
-    ["--accent", "--accent-text", "--glow", "--dot"].forEach(function (p) { root.style.removeProperty(p); });
-    overlay.style.background = "#0c0c0c";
-    overlay.style.opacity = "0";
-    alpha = 100; opSlider.value = 100; active = false;
-    const computed = getComputedStyle(root).getPropertyValue("--accent").trim();
-    const m = computed.match(/#([0-9a-fA-F]{6})/);
-    const r = m ? parseInt(m[1].slice(0, 2), 16) : 12;
-    const g = m ? parseInt(m[1].slice(2, 4), 16) : 12;
-    const b = m ? parseInt(m[1].slice(4, 6), 16) : 12;
-    const h = rgbToHsv(r, g, b);
-    hsv.h = h.h; hsv.s = h.s; hsv.v = h.v;
-    hueSlider.value = h.h;
-    syncPickerUI();
-});
-
-(function initPicker() {
-    const root = document.documentElement;
-    const computed = getComputedStyle(root).getPropertyValue("--accent").trim();
-    const m = computed.match(/#([0-9a-fA-F]{6})/);
-    if (m) {
-        const h = rgbToHsv(parseInt(m[1].slice(0, 2), 16), parseInt(m[1].slice(2, 4), 16), parseInt(m[1].slice(4, 6), 16));
-        hsv.h = h.h; hsv.s = h.s; hsv.v = h.v;
-        hueSlider.value = h.h;
-    }
-    syncPickerUI();
-})();
-
-/* ---------- Навигация и анимации ---------- */
-function scrollToProjects() {
-    $("projects").scrollIntoView({ behavior: "smooth" });
-}
-
-const observer = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-        if (entry.isIntersecting) entry.target.classList.add("visible");
+    sq.addEventListener("pointerdown", function (e) {
+        dragging = true; active = true;
+        this.setPointerCapture(e.pointerId);
+        fromEvent(e); applyPaletteFromHSV();
     });
-});
-document.querySelectorAll(".reveal").forEach(function (el) { observer.observe(el); });
+    sq.addEventListener("pointermove", function (e) { if (dragging) { fromEvent(e); applyPaletteFromHSV(); } });
+    sq.addEventListener("pointerup", function () { dragging = false; });
+    hue.addEventListener("input", function () { hsv.h = Number(hue.value); active = true; applyPaletteFromHSV(); });
+    code.addEventListener("change", function () {
+        const m = code.value.trim().match(/^#?([0-9a-f]{6})$/i);
+        if (m) {
+            const h = rgbToHsv(parseInt(m[1].slice(0, 2), 16), parseInt(m[1].slice(2, 4), 16), parseInt(m[1].slice(4, 6), 16));
+            hsv.h = h.h; hsv.s = h.s; hsv.v = h.v; active = true;
+        }
+        applyPaletteFromHSV();
+    });
+    win.querySelector("#rgb-reset").addEventListener("click", function () {
+        const root = document.documentElement;
+        ["--accent", "--accent-text", "--glow", "--dot"].forEach(function (p) { root.style.removeProperty(p); });
+        overlay.style.opacity = "0";
+        const computed = getComputedStyle(root).getPropertyValue("--accent").trim();
+        const m = computed.match(/#([0-9a-fA-F]{6})/);
+        const h = rgbToHsv(m ? parseInt(m[1].slice(0, 2), 16) : 12, m ? parseInt(m[1].slice(2, 4), 16) : 12, m ? parseInt(m[1].slice(4, 6), 16) : 12);
+        hsv.h = h.h; hsv.s = h.s; hsv.v = h.v; active = false;
+        syncPickerUI();
+    });
+    win.querySelector("#icons-reset").addEventListener("click", function () {
+        resetIconPositions();
+        sound("toggle");
+    });
+    syncPickerUI();
+}
 
-$("year").textContent = new Date().getFullYear();
+/* ---------- Старт ---------- */
+/* ---------- Загрузочный экран: плавное скрытие задано в CSS ---------- */
+const bootScreen = $("boot-screen");
+setTimeout(function () {
+    if (bootScreen && bootScreen.parentNode) bootScreen.remove();
+}, 2800);
 
-document.querySelectorAll("[data-close]").forEach(function (el) {
-    el.addEventListener("click", closeModal);
-});
-document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") closeModal();
-});
-
-/* ---------- Фоновые частицы ---------- */
+/* ---------- Падающие частицы на фоне рабочего стола ---------- */
 function spawnParticles() {
-    for (let i = 0; i < 16; i++) {
-        const p = document.createElement("div");
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const desktop = $("desktop");
+    for (let i = 0; i < 20; i++) {
+        const p = document.createElement("span");
         p.className = "particle" + (Math.random() < 0.4 ? " circle" : "");
-        const size = 5 + Math.random() * 7;
+        const size = 4 + Math.random() * 7;
         p.style.width = size + "px";
-        p.style.height = (size * (0.5 + Math.random() * 1.2)) + "px";
-        p.style.left = (Math.random() * 100) + "vw";
-        p.style.setProperty("--sway", (Math.round(Math.random() * 120 - 60)) + "px");
-        const dur = 12 + Math.random() * 16;
-        p.style.animationDuration = dur + "s";
-        p.style.animationDelay = (-Math.random() * dur) + "s";
-        document.body.appendChild(p);
+        p.style.height = (size * (0.6 + Math.random() * 1.4)) + "px";
+        p.style.left = (Math.random() * 100) + "%";
+        p.style.setProperty("--sway", Math.round(Math.random() * 160 - 80) + "px");
+        const duration = 14 + Math.random() * 18;
+        p.style.animationDuration = duration + "s";
+        p.style.animationDelay = (-Math.random() * duration) + "s";
+        desktop.appendChild(p);
     }
 }
+
+renderDesktop();
+placeIcons();
+initIconDrag();
 spawnParticles();
-
-function burst(x, y) {
-    const colors = ["#0c0c0c", "#444444", "#888888", "#d1d1d1", "#ffffff"];
-    for (let i = 0; i < 12; i++) {
-        const p = document.createElement("div");
-        p.className = "burst";
-        const ang = Math.random() * Math.PI * 2;
-        const dist = 18 + Math.random() * 48;
-        p.style.left = x + "px";
-        p.style.top = y + "px";
-        p.style.background = colors[Math.floor(Math.random() * colors.length)];
-        p.style.setProperty("--bx", (Math.cos(ang) * dist) + "px");
-        p.style.setProperty("--by", (Math.sin(ang) * dist) + "px");
-        p.style.animationDuration = (0.4 + Math.random() * 0.4) + "s";
-        document.body.appendChild(p);
-        setTimeout(function () { p.remove(); }, 900);
-    }
-}
-document.addEventListener("pointerdown", function (e) { burst(e.clientX, e.clientY); });
-
-/* ---------- Стартовый рендер ---------- */
-renderTicker();
-renderSkills();
-renderGoals();
-renderFilters();
-renderProjects();
-renderLinks();
+openApp("welcome");
