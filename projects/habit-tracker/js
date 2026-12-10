@@ -1,0 +1,758 @@
+/* ================= ДАННЫЕ ПРИВЫЧЕК ================= */
+
+const STORAGE_KEY = "habit-tracker:v1";
+const ICONS = ["🎯", "💧", "🏃", "📚", "🧘", "😴", "🥗", "💊", "✍️", "🚴", "🦷", "🎸"];
+const DOW = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
+const HISTORY_DAYS = 30;
+
+const el = {
+  form: document.getElementById("addForm"),
+  name: document.getElementById("habitName"),
+  picker: document.getElementById("iconPicker"),
+  list: document.getElementById("habits"),
+  empty: document.getElementById("empty"),
+  progress: document.getElementById("progressList"),
+  stats: document.getElementById("statsRow"),
+  today: document.getElementById("todayLabel"),
+  reset: document.getElementById("resetAll")
+};
+
+let habits = load();
+let selectedIcon = ICONS[0];
+
+function dateKey(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function todayKey() {
+  return dateKey(new Date());
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const data = raw ? JSON.parse(raw) : null;
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(habits));
+}
+
+/* --- Серия дней подряд, заканчивающаяся сегодня или вчера --- */
+function streakOf(habit) {
+  let streak = 0;
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  if (!habit.days[dateKey(d)]) d.setDate(d.getDate() - 1);
+  while (habit.days[dateKey(d)]) {
+    streak++;
+    d.setDate(d.getDate() - 1);
+  }
+  return streak;
+}
+
+function totalDone(habit) {
+  return Object.keys(habit.days).length;
+}
+
+/* --- Доля выполнения за последние 30 дней --- */
+function progressOf(habit) {
+  const done = Object.keys(habit.days).length;
+  return Math.min(100, Math.round((done / HISTORY_DAYS) * 100));
+}
+
+function lastDays(count) {
+  const out = [];
+  const base = new Date();
+  base.setHours(0, 0, 0, 0);
+  for (let i = count - 1; i >= 0; i--) {
+    const d = new Date(base);
+    d.setDate(base.getDate() - i);
+    out.push(d);
+  }
+  return out;
+}
+
+function toggle(habitId, key) {
+  const habit = habits.find((h) => h.id === habitId);
+  if (!habit) return;
+  if (habit.days[key]) delete habit.days[key];
+  else habit.days[key] = true;
+  save();
+  render();
+  checkMilestone(habit);
+}
+
+/* --- Пасхалка: круглая серия = конфетти и звук --- */
+let celebrated = {};
+
+function checkMilestone(habit) {
+  const streak = streakOf(habit);
+  if (streak > 0 && streak % 7 === 0 && !celebrated[habit.id + ":" + streak]) {
+    celebrated[habit.id + ":" + streak] = true;
+    showMessage("Неделя подряд! " + streak + " дней");
+    confetti();
+    successSound();
+  }
+}
+
+function removeHabit(id) {
+  habits = habits.filter((h) => h.id !== id);
+  save();
+  render();
+}
+
+/* ================= ОТРИСОВКА ================= */
+
+function plural(n, one, few, many) {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return one;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return few;
+  return many;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[c]);
+}
+
+function renderStats() {
+  const doneToday = habits.filter((h) => h.days[todayKey()]).length;
+  const best = habits.reduce((max, h) => Math.max(max, streakOf(h)), 0);
+  const overall = habits.length
+    ? Math.round(habits.reduce((sum, h) => sum + progressOf(h), 0) / habits.length)
+    : 0;
+
+  const boxes = [
+    { v: doneToday + "/" + habits.length, l: "выполнено сегодня" },
+    { v: best, l: "лучшая серия, дней" },
+    { v: overall + "%", l: "прогресс за 30 дней" }
+  ];
+
+  el.stats.innerHTML =
+    boxes
+      .map(
+        (b) =>
+          `<div class="stat-box"><b>${b.v}</b><span>${b.l}</span></div>`
+      )
+      .join("") +
+    (habits.length
+      ? `<div class="stat-box" style="min-width:220px"><b>${overall}%</b><span>общий прогресс</span>
+         <div class="bar"><i data-width="${overall}"></i></div></div>`
+      : "");
+}
+
+function renderHabit(habit) {
+  const key = todayKey();
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  const streak = streakOf(habit);
+
+  const cells = lastDays(7)
+    .map((d) => {
+      const k = dateKey(d);
+      const isToday = k === key;
+      const future = d > now;
+      const cls = ["day", habit.days[k] ? "done" : "", isToday ? "today" : "", future ? "future" : ""]
+        .filter(Boolean)
+        .join(" ");
+      return `<button type="button" class="${cls}" data-id="${habit.id}" data-key="${k}"
+        ${future ? "disabled" : ""} title="${k}"><span class="dow">${DOW[d.getDay()]}</span><span class="num">${d.getDate()}</span></button>`;
+    })
+    .join("");
+
+  const pct = progressOf(habit);
+
+  return `
+    <div class="card habit-card" data-id="${habit.id}">
+      <div class="habit-head">
+        <div class="habit-emoji">${habit.icon}</div>
+        <div class="habit-info">
+          <div class="habit-name">${escapeHtml(habit.name)}</div>
+          <div class="habit-meta">// с ${habit.created}</div>
+        </div>
+        <div class="habit-streak">
+          <b>${streak}</b>
+          <span>${plural(streak, "день", "дня", "дней")}</span>
+        </div>
+      </div>
+      <div class="days">${cells}</div>
+      <div class="bar"><i data-width="${pct}"></i></div>
+      <div class="habit-foot">
+        <span class="counter">// отмечено ${totalDone(habit)} ${plural(totalDone(habit), "день", "дня", "дней")}, ${pct}% за 30 дней</span>
+        <button type="button" class="icon-btn delete" data-id="${habit.id}" title="Удалить привычку">✕</button>
+      </div>
+    </div>`;
+}
+
+function renderProgress() {
+  if (!habits.length) {
+    el.progress.innerHTML =
+      '<div class="empty-box"><p>Нет данных для прогресса</p></div>';
+    return;
+  }
+  el.progress.innerHTML = habits
+    .map(
+      (h) => `
+      <div class="card">
+        <div class="card-tag">// ${escapeHtml(h.name)}</div>
+        <div class="prog-row">
+          <span class="name">${h.icon} ${escapeHtml(h.name)}</span>
+          <span class="bar"><i data-width="${progressOf(h)}"></i></span>
+          <span class="pct">${progressOf(h)}%</span>
+        </div>
+        <div class="habit-foot" style="margin-top:16px">
+          <span class="counter">// всего ${totalDone(h)} ${plural(totalDone(h), "день", "дня", "дней")}</span>
+          <span class="counter">// серия ${streakOf(h)}</span>
+        </div>
+      </div>`
+    )
+    .join("");
+}
+
+function renderBars() {
+  el.list.querySelectorAll(".bar i").forEach((bar) => {
+    bar.style.width = bar.dataset.width + "%";
+  });
+  el.progress.querySelectorAll(".bar i").forEach((bar) => {
+    bar.style.width = bar.dataset.width + "%";
+  });
+  el.stats.querySelectorAll(".bar i").forEach((bar) => {
+    bar.style.width = bar.dataset.width + "%";
+  });
+}
+
+function render() {
+  el.list.innerHTML = habits.map(renderHabit).join("");
+  el.empty.hidden = habits.length > 0;
+  renderProgress();
+  renderStats();
+  requestAnimationFrame(renderBars);
+}
+
+function renderIcons() {
+  el.picker.innerHTML = ICONS.map(
+    (icon) =>
+      `<button type="button" class="icon-opt${icon === selectedIcon ? " active" : ""}"
+        data-icon="${icon}" title="Выбрать иконку">${icon}</button>`
+  ).join("");
+}
+
+/* ================= ТЕМА: СВЕТЛАЯ / ТЁМНАЯ ================= */
+
+document.getElementById("theme-toggle").addEventListener("click", function () {
+  document.body.classList.toggle("dark");
+  if (active) applyPaletteFromHSV();
+  clickSoundFx();
+});
+
+/* ================= ЦВЕТОВОЙ ПИКЕР (ARGB) ================= */
+
+const rgbBtn = document.getElementById("rgb-toggle");
+const rgbPanel = document.getElementById("rgb-panel");
+const sq = document.getElementById("pick-square");
+const handle = document.getElementById("pick-handle");
+const hueSlider = document.getElementById("hue");
+const codeInput = document.getElementById("rgb-code");
+const opSlider = document.getElementById("rgb-op");
+const swatchEl = document.getElementById("rgb-swatch");
+const rgbaLabel = document.getElementById("rgb-rgba");
+
+const hsv = { h: 0, s: 1, v: 1 };
+let active = false;
+let alpha = 100;
+let dragging = false;
+
+rgbBtn.addEventListener("click", function (e) {
+  e.stopPropagation();
+  rgbPanel.classList.toggle("open");
+});
+
+document.addEventListener("click", function () {
+  rgbPanel.classList.remove("open");
+});
+
+function clamp(v, min, max) {
+  return Math.max(min, Math.min(max, v));
+}
+
+function toHex(v) {
+  return v.toString(16).padStart(2, "0");
+}
+
+function hsvToRgb(h, s, v) {
+  h = (((h % 360) + 360) % 360) / 60;
+  const i = Math.floor(h);
+  const f = h - i;
+  const p = v * (1 - s);
+  const q = v * (1 - s * f);
+  const t = v * (1 - s * (1 - f));
+  let r, g, b;
+  switch (i) {
+    case 0: r = v; g = t; b = p; break;
+    case 1: r = q; g = v; b = p; break;
+    case 2: r = p; g = v; b = t; break;
+    case 3: r = p; g = q; b = v; break;
+    case 4: r = t; g = p; b = v; break;
+    default: r = v; g = p; b = q;
+  }
+  return { r: Math.round(r * 255), g: Math.round(g * 255), b: Math.round(b * 255) };
+}
+
+function rgbToHsv(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  let h;
+  if (d === 0) h = 0;
+  else if (max === r) h = ((g - b) / d) % 6;
+  else if (max === g) h = (b - r) / d + 2;
+  else h = (r - g) / d + 4;
+  h = Math.round(h * 60);
+  if (h < 0) h += 360;
+  return { h: h, s: max === 0 ? 0 : d / max, v: max };
+}
+
+/* Цвет накладывается ПОВЕРХ моно-дизайна — вуаль + перекраска деталей */
+function paintSite(r, g, b) {
+  const root = document.documentElement;
+  const overlay = document.getElementById("rgb-overlay");
+  const a = alpha / 100;
+  const solid = "#" + toHex(r) + toHex(g) + toHex(b);
+  const accent = alpha === 100 ? solid : "rgba(" + r + "," + g + "," + b + "," + a + ")";
+  const brightness = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  const onAccent = brightness > 0.55 ? "#0c0c0c" : "#ffffff";
+
+  root.style.setProperty("--accent", accent);
+  root.style.setProperty("--accent-text", onAccent);
+  root.style.setProperty("--glow", "rgba(" + r + "," + g + "," + b + "," + (0.22 * a).toFixed(3) + ")");
+  root.style.setProperty("--dot", "rgba(" + r + "," + g + "," + b + "," + (0.1 * a).toFixed(3) + ")");
+
+  overlay.style.background = solid;
+  overlay.style.opacity = (0.5 * a).toFixed(3);
+}
+
+function syncPickerUI() {
+  const rgb = hsvToRgb(hsv.h, hsv.s, hsv.v);
+  const solid = "#" + toHex(rgb.r) + toHex(rgb.g) + toHex(rgb.b);
+  sq.style.background = "hsl(" + hsv.h + ", 100%, 50%)";
+  handle.style.left = hsv.s * sq.clientWidth + "px";
+  handle.style.top = (1 - hsv.v) * sq.clientHeight + "px";
+  swatchEl.style.background = solid;
+  codeInput.value = solid.toUpperCase();
+  rgbaLabel.textContent =
+    "rgba(" + rgb.r + "," + rgb.g + "," + rgb.b + "," + (alpha / 100).toFixed(2) + ")";
+}
+
+function applyPaletteFromHSV() {
+  const rgb = hsvToRgb(hsv.h, hsv.s, hsv.v);
+  paintSite(rgb.r, rgb.g, rgb.b);
+  syncPickerUI();
+}
+
+function squareFromEvent(e) {
+  const rect = sq.getBoundingClientRect();
+  const x = clamp((e.clientX - rect.left) / rect.width, 0, 1);
+  const y = clamp((e.clientY - rect.top) / rect.height, 0, 1);
+  hsv.s = x;
+  hsv.v = 1 - y;
+}
+
+sq.addEventListener("pointerdown", function (e) {
+  dragging = true;
+  active = true;
+  e.currentTarget.setPointerCapture(e.pointerId);
+  squareFromEvent(e);
+  applyPaletteFromHSV();
+});
+
+sq.addEventListener("pointermove", function (e) {
+  if (!dragging) return;
+  squareFromEvent(e);
+  applyPaletteFromHSV();
+});
+
+function stopDrag() { dragging = false; }
+sq.addEventListener("pointerup", stopDrag);
+sq.addEventListener("pointercancel", stopDrag);
+
+hueSlider.addEventListener("input", function () {
+  hsv.h = Number(hueSlider.value);
+  active = true;
+  applyPaletteFromHSV();
+});
+
+opSlider.addEventListener("input", function () {
+  alpha = Number(opSlider.value);
+  if (active) applyPaletteFromHSV();
+});
+
+codeInput.addEventListener("change", function () {
+  const parsed = parseColorInput();
+  if (parsed) {
+    const h = rgbToHsv(parsed.r, parsed.g, parsed.b);
+    hsv.h = h.h; hsv.s = h.s; hsv.v = h.v;
+    hueSlider.value = h.h;
+    active = true;
+  }
+  applyPaletteFromHSV();
+});
+
+function parseColorInput() {
+  const str = codeInput.value.trim();
+  const lower = str.toLowerCase();
+  if (lower.charAt(0) === "#") {
+    let hexOnly = lower.slice(1);
+    if (hexOnly.length === 3) hexOnly = hexOnly.replace(/./g, (c) => c + c);
+    if (/^[0-9a-f]{6}$/.test(hexOnly)) {
+      return {
+        r: parseInt(hexOnly.slice(0, 2), 16),
+        g: parseInt(hexOnly.slice(2, 4), 16),
+        b: parseInt(hexOnly.slice(4, 6), 16)
+      };
+    }
+  } else {
+    const m = str.match(/^rgb\s*\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/i);
+    const m2 = str.match(/^(\d{1,3})\s*[, ]\s*(\d{1,3})\s*[, ]\s*(\d{1,3})$/);
+    const mm = m || m2;
+    if (mm) {
+      return {
+        r: clamp(Number(mm[1]), 0, 255),
+        g: clamp(Number(mm[2]), 0, 255),
+        b: clamp(Number(mm[3]), 0, 255)
+      };
+    }
+  }
+  return null;
+}
+
+document.getElementById("rgb-reset").addEventListener("click", function () {
+  const root = document.documentElement;
+  const overlay = document.getElementById("rgb-overlay");
+  ["--accent", "--accent-text", "--glow", "--dot"].forEach((p) =>
+    root.style.removeProperty(p)
+  );
+  overlay.style.background = "#0c0c0c";
+  overlay.style.opacity = "0";
+  alpha = 100;
+  opSlider.value = 100;
+
+  const computed = getComputedStyle(root).getPropertyValue("--accent").trim();
+  const m = computed.match(/#([0-9a-fA-F]{6})/);
+  const r = m ? parseInt(m[1].slice(0, 2), 16) : 12;
+  const g = m ? parseInt(m[1].slice(2, 4), 16) : 12;
+  const b = m ? parseInt(m[1].slice(4, 6), 16) : 12;
+  const h = rgbToHsv(r, g, b);
+  hsv.h = h.h; hsv.s = h.s; hsv.v = h.v;
+  hueSlider.value = h.h;
+  active = false;
+  syncPickerUI();
+});
+
+(function initPicker() {
+  const root = document.documentElement;
+  const computed = getComputedStyle(root).getPropertyValue("--accent").trim();
+  const m = computed.match(/#([0-9a-fA-F]{6})/);
+  if (m) {
+    const h = rgbToHsv(
+      parseInt(m[1].slice(0, 2), 16),
+      parseInt(m[1].slice(2, 4), 16),
+      parseInt(m[1].slice(4, 6), 16)
+    );
+    hsv.h = h.h; hsv.s = h.s; hsv.v = h.v;
+    hueSlider.value = h.h;
+  }
+  syncPickerUI();
+})();
+
+/* ================= ЗВУКИ (Web Audio, без файлов) ================= */
+
+let audioCtx = null;
+
+function ensureAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+
+function blip(freq, dur, type, vol, slideTo) {
+  const ctx = ensureAudio();
+  const t = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+  gain.gain.setValueAtTime(vol, t);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + dur + 0.02);
+}
+
+function clickSoundFx() { blip(880, 0.08, "square", 0.03, 440); }
+function hoverSoundFx() { blip(660, 0.06, "sine", 0.025); }
+function scrollSoundFx() { blip(220, 0.03, "triangle", 0.015, 280); }
+
+/* Три_notes: успех — восходящая терция */
+function successSound() {
+  blip(523, 0.12, "triangle", 0.05);
+  setTimeout(() => blip(659, 0.12, "triangle", 0.05), 90);
+  setTimeout(() => blip(784, 0.2, "triangle", 0.05), 180);
+}
+
+document.addEventListener("click", function (e) {
+  const target = e.target.closest(".btn-primary, .icon-opt, #fact-btn, .icon-btn, #rgb-toggle, #rgb-reset, .link-btn, #theme-toggle");
+  if (!target) return;
+  if (target.id === "fact-btn") return;
+  clickSoundFx();
+});
+
+let lastHover = 0;
+document.addEventListener("mouseover", function (e) {
+  const target = e.target.closest(".btn-primary, .day, .icon-opt, .icon-btn, .nav-links a, .card");
+  if (!target) return;
+  const now = Date.now();
+  if (now - lastHover > 120) {
+    lastHover = now;
+    hoverSoundFx();
+  }
+});
+
+let lastScrollY = window.scrollY;
+let lastScrollTick = 0;
+window.addEventListener(
+  "scroll",
+  function () {
+    const y = window.scrollY;
+    const delta = Math.abs(y - lastScrollY);
+    lastScrollY = y;
+    if (delta <= 24) return;
+    const now = Date.now();
+    if (now - lastScrollTick > 140) {
+      lastScrollTick = now;
+      scrollSoundFx();
+    }
+  },
+  { passive: true }
+);
+
+/* ================= ПАСХАЛКИ ================= */
+
+/* 1. Пять кликов по заголовку — секрет + конфетти + звук */
+const secretSound = new Audio(
+  "https://www.myinstants.com/media/sounds/tvoi-vysokii-shans-na-bolshoi-drop-musor-drop.mp3"
+);
+let nameClicks = 0;
+document.getElementById("heroTitle").addEventListener("click", function () {
+  nameClicks++;
+  if (nameClicks >= 5) {
+    nameClicks = 0;
+    showMessage("Твой высокий шанс на…");
+    confetti();
+    secretSound.currentTime = 0;
+    secretSound.play();
+  }
+});
+
+/* 2. Двойной клик по логотипу переворачивает его */
+const logo = document.getElementById("logo");
+let flips = 0;
+logo.addEventListener("dblclick", function () {
+  flips++;
+  logo.classList.toggle("flipped");
+  if (flips === 3) {
+    showMessage("Логотипу надоело вертеться");
+    flips = 0;
+  }
+});
+
+/* 3. Код Konami (↑↑↓↓←→←→BA) — режим вечеринки */
+const konami = [
+  "ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown",
+  "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"
+];
+let konamiPos = 0;
+document.addEventListener("keydown", function (e) {
+  const key = e.key === "A" || e.key === "a" ? "a" : e.key === "B" || e.key === "b" ? "b" : e.key;
+  if (key === konami[konamiPos]) {
+    konamiPos++;
+    if (konamiPos === konami.length) {
+      konamiPos = 0;
+      document.body.classList.add("party");
+      showMessage("РЕЖИМ ВЕЧЕРИНКИ!");
+      confetti();
+      successSound();
+      setTimeout(() => document.body.classList.remove("party"), 4000);
+    }
+  } else {
+    konamiPos = 0;
+  }
+});
+
+function showMessage(text) {
+  const old = document.querySelector(".secret-msg");
+  if (old) old.remove();
+  const msg = document.createElement("div");
+  msg.className = "secret-msg";
+  msg.textContent = text;
+  document.body.appendChild(msg);
+  setTimeout(() => msg.remove(), 2500);
+}
+
+function confetti() {
+  const colors = ["#0c0c0c", "#444444", "#888888", "#d1d1d1", "#ffffff"];
+  for (let i = 0; i < 28; i++) {
+    const piece = document.createElement("div");
+    piece.className = "confetti";
+    const size = 6 + Math.random() * 10;
+    piece.style.width = size + "px";
+    piece.style.height = size * (0.4 + Math.random() * 1.6) + "px";
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    if (Math.random() < 0.4) piece.style.borderRadius = "50%";
+    piece.style.left = Math.random() * 100 + "vw";
+    piece.style.animationDuration = 1.4 + Math.random() * 1.6 + "s";
+    document.body.appendChild(piece);
+    setTimeout(() => piece.remove(), 3200);
+  }
+}
+
+function spawnParticles() {
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement("div");
+    p.className = "particle" + (Math.random() < 0.4 ? " circle" : "");
+    const size = 5 + Math.random() * 7;
+    p.style.width = size + "px";
+    p.style.height = size * (0.5 + Math.random() * 1.2) + "px";
+    p.style.left = Math.random() * 100 + "vw";
+    p.style.setProperty("--sway", Math.round(Math.random() * 120 - 60) + "px");
+    const dur = 12 + Math.random() * 16;
+    p.style.animationDuration = dur + "s";
+    p.style.animationDelay = -Math.random() * dur + "s";
+    document.body.appendChild(p);
+  }
+}
+spawnParticles();
+
+/* 4. Маленький взрыв частиц в месте нажатия */
+function burst(x, y) {
+  const colors = ["#0c0c0c", "#444444", "#888888", "#d1d1d1", "#ffffff"];
+  for (let i = 0; i < 12; i++) {
+    const p = document.createElement("div");
+    p.className = "burst";
+    const ang = Math.random() * Math.PI * 2;
+    const dist = 18 + Math.random() * 48;
+    p.style.left = x + "px";
+    p.style.top = y + "px";
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.setProperty("--bx", Math.cos(ang) * dist + "px");
+    p.style.setProperty("--by", Math.sin(ang) * dist + "px");
+    p.style.animationDuration = 0.4 + Math.random() * 0.4 + "s";
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 900);
+  }
+}
+
+document.addEventListener("pointerdown", function (e) {
+  burst(e.clientX, e.clientY);
+});
+
+/* 5. Случайная мысль */
+const facts = [
+  "Привычка формируется около 66 дней, а не 21.",
+  "Пропущенный день не обнуляет серию — это миф.",
+  "Первые 2 минуты самые сложные, дальше уже легко.",
+  "Ставь напоминание в одно и то же время.",
+  "Лучше 2 минут действия, чем 0 минут идеального плана.",
+  "Видимый прогресс мотивирует сильнее цели.",
+  "Не бросай привычку в первый же неудачный день.",
+  "Серия важнее любого одного дня."
+];
+
+document.getElementById("fact-btn").addEventListener("click", function () {
+  const random = Math.floor(Math.random() * facts.length);
+  const factText = document.getElementById("fact-text");
+  factText.textContent = "«" + facts[random] + "»";
+  factText.classList.add("visible");
+  if (Math.random() < 0.25) {
+    blip(1046, 0.1, "sine", 0.05, 1568);
+  }
+});
+
+/* ================= ПОЯВЛЕНИЕ СЕКЦИЙ ================= */
+
+const observer = new IntersectionObserver(function (entries) {
+  entries.forEach(function (entry) {
+    if (entry.isIntersecting) entry.target.classList.add("visible");
+  });
+});
+
+document.querySelectorAll(".reveal").forEach(function (element) {
+  observer.observe(element);
+});
+
+/* ================= СОБЫТИЯ ТРЕКЕРА ================= */
+
+el.picker.addEventListener("click", function (e) {
+  const btn = e.target.closest(".icon-opt");
+  if (!btn) return;
+  selectedIcon = btn.dataset.icon;
+  renderIcons();
+});
+
+el.form.addEventListener("submit", function (e) {
+  e.preventDefault();
+  const name = el.name.value.trim();
+  if (!name) return;
+  habits.push({
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    name: name,
+    icon: selectedIcon,
+    created: todayKey(),
+    days: {}
+  });
+  save();
+  render();
+  el.name.value = "";
+  el.name.focus();
+});
+
+el.list.addEventListener("click", function (e) {
+  const del = e.target.closest(".delete");
+  if (del) {
+    const habit = habits.find((h) => h.id === del.dataset.id);
+    if (habit && confirm("Удалить привычку «" + habit.name + "»?")) removeHabit(habit.id);
+    return;
+  }
+  const day = e.target.closest(".day");
+  if (day && !day.disabled) toggle(day.dataset.id, day.dataset.key);
+});
+
+el.reset.addEventListener("click", function () {
+  if (!habits.length) return;
+  if (confirm("Удалить все привычки и отметки? Действие необратимо.")) {
+    habits = [];
+    celebrated = {};
+    save();
+    render();
+  }
+});
+
+el.today.textContent = new Date().toLocaleDateString("ru-RU", {
+  weekday: "long",
+  day: "numeric",
+  month: "long"
+});
+
+document.getElementById("year").textContent = new Date().getFullYear();
+
+renderIcons();
+render();

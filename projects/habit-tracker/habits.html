@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Трекер привычек</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="dark">
+
+    <div class="rgb-overlay" id="rgb-overlay"></div>
+
+    <header>
+        <nav class="container">
+            <a class="logo" id="logo" title="Двойной клик — и всё перевернётся">привычки<span id="cursor">_</span></a>
+            <div class="nav-links">
+                <a href="#add">01. Добавить</a>
+                <a href="#list">02. Привычки</a>
+                <a href="#motivation">03. Мотивация</a>
+                <button id="rgb-toggle" title="Настроить цвет в RGB">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="13.5" cy="6.5" r="2.5"></circle>
+                        <circle cx="6.5" cy="12" r="2.5"></circle>
+                        <circle cx="17" cy="17" r="2.5"></circle>
+                        <path d="M13.5 9v3a3 3 0 0 1-3 3H9"></path>
+                    </svg>
+                </button>
+                <button id="theme-toggle" title="Переключить тему">
+                    <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                    </svg>
+                </button>
+            </div>
+        </nav>
+
+        <div class="rgb-panel" id="rgb-panel">
+            <p class="rgb-title">// выбери цвет (ARGB)</p>
+            <div class="pick-square" id="pick-square">
+                <div class="sv-s"></div>
+                <div class="sv-v"></div>
+                <div class="pick-handle" id="pick-handle"></div>
+            </div>
+            <input type="range" id="hue" min="0" max="360" value="0" title="Оттенок (Hue)">
+            <div class="rgb-preview">
+                <span class="swatch" id="rgb-swatch"></span>
+                <input class="code-input" id="rgb-code" value="#0c0c0c" spellcheck="false"
+                       title="Код цвета: #RRGGBB или 255,0,102">
+                <span class="rgb-rgba" id="rgb-rgba">rgba()</span>
+            </div>
+            <div class="rgb-op-row">
+                <span title="Прозрачность (канал A)">А</span>
+                <input type="range" id="rgb-op" min="0" max="100" value="100">
+            </div>
+            <button id="rgb-reset">Сброс (моно)</button>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="ghost">HABIT</div>
+        <div class="container">
+            <h1 id="heroTitle">Трекер привычек</h1>
+            <span class="badge"><span class="badge-dot"></span> <span id="todayLabel"></span></span>
+            <p class="subtitle">&gt; маленькие шаги каждый день</p>
+            <p class="hint">// подсказка: кликни по заголовку 5 раз</p>
+            <div class="stats-row" id="statsRow"></div>
+        </div>
+    </section>
+
+    <div class="ticker">
+        <div class="ticker-track">
+            <span>// серия растёт каждый день, а не за неделю</span>
+            <span>// пропустил день — не отчаивайся, начни снова</span>
+            <span>// 1% в день = в 37 раз больше за год</span>
+            <span>// дисциплина &gt; мотивация</span>
+            <span>// маленький шаг — уже шаг</span>
+            <span>// отмечай честно, врать себе бессмысленно</span>
+            <span>// серия растёт каждый день, а не за неделю</span>
+            <span>// пропустил день — не отчаивайся, начни снова</span>
+            <span>// 1% в день = в 37 раз больше за год</span>
+            <span>// дисциплина &gt; мотивация</span>
+            <span>// маленький шаг — уже шаг</span>
+            <span>// отмечай честно, врать себе бессмысленно</span>
+        </div>
+    </div>
+
+    <section id="add" class="reveal">
+        <div class="container">
+            <p class="section-num">01</p>
+            <h2 class="section-title">Новая привычка</h2>
+            <p class="section-sub">Напиши, что хочешь делать регулярно. Одно действие — одна строка.</p>
+            <form class="card add-card" id="addForm" autocomplete="off">
+                <div class="field">
+                    <label class="card-tag" for="habitName">// habit.create</label>
+                    <input type="text" id="habitName" placeholder="например: пить 2 литра воды" maxlength="60" required>
+                </div>
+                <div class="field">
+                    <label class="card-tag">// icon.pick</label>
+                    <div class="icons" id="iconPicker"></div>
+                </div>
+                <button class="btn-primary" type="submit">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 5v14M5 12h14"></path>
+                    </svg>
+                    Добавить привычку
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <section id="list" class="reveal">
+        <div class="container">
+            <p class="section-num">02</p>
+            <h2 class="section-title">Мои привычки</h2>
+            <p class="section-sub">Кликни по дню, чтобы отметить выполнение. Можно отмечать и прошедшие дни.</p>
+            <div class="cards" id="habits"></div>
+            <div class="empty-box" id="empty" hidden>
+                <p>Привычек пока нет.</p>
+                <p class="muted">Добавь первую привычку выше — и отмечай её каждый день.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="progress" class="reveal">
+        <div class="container">
+            <p class="section-num">03</p>
+            <h2 class="section-title">Прогресс</h2>
+            <p class="section-sub">Процент выполнения за последние 30 дней по каждой привычке.</p>
+            <div class="cards" id="progressList"></div>
+        </div>
+    </section>
+
+    <section id="motivation" class="reveal">
+        <div class="container">
+            <p class="section-num">04</p>
+            <h2 class="section-title">Случайная мысль</h2>
+            <div class="fact-box">
+                <p id="fact-text">…</p>
+                <button class="btn-primary" id="fact-btn">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+                        <circle cx="8" cy="8" r="0.8" fill="currentColor" stroke="none"></circle>
+                        <circle cx="16" cy="8" r="0.8" fill="currentColor" stroke="none"></circle>
+                        <circle cx="8" cy="16" r="0.8" fill="currentColor" stroke="none"></circle>
+                        <circle cx="16" cy="16" r="0.8" fill="currentColor" stroke="none"></circle>
+                    </svg>
+                    Ещё одну мысль
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            © <span id="year"></span> трекер привычек | сделано с помощью AI | данные хранятся только в этом браузере
+            <button class="link-btn" id="resetAll">удалить всё</button>
+        </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

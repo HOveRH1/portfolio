@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Tracker</title>
+
+  <style>
+    :root {
+      --bg: #0a0e1c;
+      --card: rgba(255, 255, 255, .065);
+      --border: rgba(255, 255, 255, .11);
+      --text: #eef2ff;
+      --muted: #98a3c4;
+      --violet: #7c5cff;
+      --pink: #ff5ca8;
+      --fire: #ffb457;
+      --green: #4fe0b0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(900px 500px at 12% -5%, rgba(124, 92, 255, .28), transparent 60%),
+        radial-gradient(760px 460px at 95% 10%, rgba(255, 92, 168, .18), transparent 60%),
+        radial-gradient(600px 500px at 50% 100%, rgba(79, 224, 176, .10), transparent 60%),
+        var(--bg);
+    }
+
+    .app { max-width: 760px; margin: 0 auto; padding: 22px 16px 48px; }
+
+    .card {
+      background: linear-gradient(160deg, rgba(255,255,255,.09), rgba(255,255,255,.035));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, .28);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      margin-bottom: 16px;
+    }
+
+    h1, h2 { margin: 0; font-weight: 700; }
+    h2 { font-size: 18px; letter-spacing: .2px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    /* ---------- Шапка ---------- */
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -.5px;
+    }
+    .brand-flame { font-size: 28px; filter: drop-shadow(0 0 12px rgba(255,140,60,.6)); }
+    .date {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      text-transform: capitalize;
+    }
+    .streak-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: rgba(255, 180, 87, .12);
+      border: 1px solid rgba(255, 180, 87, .34);
+      color: #ffd39b;
+      white-space: nowrap;
+    }
+    .streak-pill strong { font-size: 19px; }
+    .streak-pill small { font-size: 11px; opacity: .85; }
+
+    .progress-block {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      margin-top: 18px;
+    }
+    .ring { position: relative; width: 126px; height: 126px; flex: 0 0 126px; }
+    .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .ring circle { fill: none; stroke-width: 10; stroke-linecap: round; }
+    .ring-bg { stroke: rgba(255,255,255,.10); }
+    .ring-fill {
+      stroke: url(#ringGrad);
+      transition: stroke-dashoffset .7s cubic-bezier(.22,.8,.3,1);
+      filter: drop-shadow(0 0 8px rgba(124,92,255,.55));
+    }
+    .ring-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .ring-label strong { font-size: 28px; line-height: 1; }
+    .ring-label span { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .progress-copy { flex: 1; min-width: 0; }
+    .progress-copy h2 { font-size: 20px; margin-bottom: 6px; }
+    .progress-copy p { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+    .progress-track {
+      height: 8px;
+      border-radius: 99px;
+      background: rgba(255,255,255,.10);
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--violet), var(--pink));
+      transition: width .6s ease;
+    }
+
+    /* ---------- Статистика ---------- */
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .stats-grid .card { margin: 0; padding: 18px; }
+    .stat-icon {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      font-size: 19px;
+      margin-bottom: 12px;
+    }
+    .c-fire .stat-icon { background: rgba(255,180,87,.16); }
+    .c-trophy .stat-icon { background: rgba(255,92,168,.16); }
+    .c-rate .stat-icon { background: rgba(124,92,255,.20); }
+    .c-total .stat-icon { background: rgba(79,224,176,.16); }
+    .stat-value { font-size: 30px; font-weight: 800; line-height: 1; }
+    .stat-value small { font-size: 14px; font-weight: 600; color: var(--muted); margin-left: 3px; }
+    .stat-label { margin-top: 7px; color: var(--muted); font-size: 12px; }
+
+    /* ---------- Колесо баланса ---------- */
+
+    .wheel-wrap { max-width: 440px; margin: 0 auto; }
+    #wheel { width: 100%; height: auto; display: block; }
+    .wheel-fill {
+      transform-origin: 220px 220px;
+      animation: wheelIn .65s cubic-bezier(.22,.8,.3,1) backwards;
+    }
+    @keyframes wheelIn {
+      from { opacity: 0; transform: scale(.6) rotate(-10deg); }
+      to { opacity: 1; transform: scale(1) rotate(0); }
+    }
+    .wheel-label { font-size: 11px; fill: var(--text); font-weight: 600; }
+    .wheel-score { font-size: 10px; fill: var(--muted); }
+    .wheel-hint {
+      text-align: center;
+      color: #ffd39b;
+      font-size: 13px;
+      margin: 2px 0 18px;
+    }
+    .wheel-legend {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px 20px;
+    }
+    .legend-item { font-size: 12px; }
+    .legend-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .legend-track {
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255,255,255,.10);
+      overflow: hidden;
+    }
+    .legend-bar { height: 100%; border-radius: 99px; transition: width .5s ease; }
+
+    /* ---------- График ---------- */
+
+    .chart { display: flex; align-items: flex-end; gap: 7px; height: 150px; }
+    .bar-wrap {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      min-width: 0;
+    }
+    .bar {
+      width: 100%;
+      max-width: 30px;
+      min-height: 4px;
+      border-radius: 8px 8px 3px 3px;
+      background: linear-gradient(180deg, var(--violet), var(--pink));
+      transition: height .55s cubic-bezier(.22,.8,.3,1), filter .2s;
+    }
+    .bar:hover { filter: brightness(1.3); }
+    .bar.zero { background: rgba(255,255,255,.13); }
+    .bar.perfect {
+      background: linear-gradient(180deg, var(--fire), #ff5c8a);
+      box-shadow: 0 0 18px rgba(255,160,90,.5);
+    }
+    .bar-label { margin-top: 7px; font-size: 10px; color: var(--muted); }
+    .legend { margin-top: 14px; font-size: 12px; color: var(--muted); }
+
+    /* ---------- Формы и привычки ---------- */
+
+    .cat-picker { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .cat-chip {
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--border);
+      transition: transform .15s, filter .2s;
+    }
+    .cat-chip:hover { filter: brightness(1.25); }
+    .cat-chip.active { color: #fff; border-color: transparent; }
+
+    .add-row { display: flex; gap: 10px; margin-bottom: 8px; }
+    input, textarea, select {
+      color: var(--text);
+      font-family: inherit;
+      background: rgba(0, 0, 0, .26);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    input { flex: 1; min-width: 0; padding: 13px 15px; }
+    input::placeholder, textarea::placeholder { color: #6f7a9b; }
+    input:focus, textarea:focus {
+      border-color: rgba(124, 92, 255, .8);
+      box-shadow: 0 0 0 3px rgba(124, 92, 255, .16);
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 0;
+      border-radius: 14px;
+      transition: transform .15s, filter .2s, background .2s;
+    }
+    button:active { transform: scale(.96); }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .btn { padding: 12px 17px; white-space: nowrap; }
+    .btn.primary {
+      color: #fff;
+      background: linear-gradient(135deg, var(--violet), var(--pink));
+      box-shadow: 0 8px 22px rgba(124, 92, 255, .30);
+    }
+    .btn.primary:hover:not(:disabled) { filter: brightness(1.12); }
+    .btn.ghost {
+      color: var(--text);
+      background: rgba(255,255,255,.08);
+      border: 1px solid var(--border);
+    }
+    .btn.ghost:hover:not(:disabled) { background: rgba(255,255,255,.14); }
+
+    .habit-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 2px;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+    }
+    .habit-row:last-child { border-bottom: 0; }
+    .check {
+      flex: 0 0 30px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,.28);
+      background: transparent;
+      color: transparent;
+      font-size: 16px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+    }
+    .check:hover { border-color: var(--violet); }
+    .check.is-done {
+      border-color: transparent;
+      color: #fff;
+      background: linear-gradient(135deg, var(--violet), var(--pink));
+      box-shadow: 0 0 16px rgba(124, 92, 255, .45);
+    }
+    .habit-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .habit-name.done { text-decoration: line-through; opacity: .5; }
+    .cat-select {
+      flex: 0 0 auto;
+      max-width: 132px;
+      padding: 5px 7px;
+      font-size: 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      appearance: none;
+    }
+    .cat-select option { background: #141a2e; color: #eef2ff; }
+    .mini-streak {
+      font-size: 11px;
+      color: #ffd39b;
+      background: rgba(255,180,87,.13);
+      border: 1px solid rgba(255,180,87,.25);
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .icon-btn {
+      flex: 0 0 30px;
+      width: 30px;
+      height: 30px;
+      background: transparent;
+      opacity: .45;
+      font-size: 14px;
+    }
+    .icon-btn:hover { opacity: 1; background: rgba(255,255,255,.08); }
+    .empty { padding: 26px 0; text-align: center; color: var(--muted); font-size: 13px; }
+
+    /* ---------- AI ---------- */
+
+    .ai-actions { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    textarea {
+      width: 100%;
+      min-height: 170px;
+      padding: 14px;
+      resize: vertical;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    footer { text-align: center; color: #5d6786; font-size: 11px; padding: 6px 0 0; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translate(-50%, 16px);
+      background: rgba(20, 25, 44, .96);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-size: 13px;
+      box-shadow: 0 14px 34px rgba(0,0,0,.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s, transform .25s;
+      z-index: 10;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast.error { border-color: rgba(255, 92, 120, .7); color: #ffb3c1; }
+
+    @media (max-width: 560px) {
+      .app { padding: 14px 12px 36px; }
+      .card { padding: 18px; border-radius: 20px; }
+      .brand { font-size: 21px; }
+      .hero-top { flex-direction: column; }
+      .progress-block { flex-direction: column; align-items: flex-start; gap: 16px; }
+      .ring { align-self: center; }
+      .chart { gap: 4px; height: 130px; }
+      .stat-value { font-size: 26px; }
+      .wheel-legend { grid-template-columns: 1fr; }
+      .cat-select { max-width: 104px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+
+    <header class="card hero">
+      <div class="hero-top">
+        <div>
+          <div class="brand"><span class="brand-flame">🔥</span><span>Smart Tracker</span></div>
+          <p class="date" id="todayDate">Загружаем...</p>
+        </div>
+        <div class="streak-pill">
+          <span>🔥</span><strong id="headerStreak">0</strong><small>дней подряд</small>
+        </div>
+      </div>
+
+      <div class="progress-block">
+        <div class="ring">
+          <svg viewBox="0 0 120 120">
+            <defs>
+              <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#7c5cff"/>
+                <stop offset="100%" stop-color="#ff5ca8"/>
+              </linearGradient>
+            </defs>
+            <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+            <circle id="ringFill" class="ring-fill" cx="60" cy="60" r="52"></circle>
+          </svg>
+          <div class="ring-label"><strong id="ringPercent">0%</strong><span>сегодня</span></div>
+        </div>
+
+        <div class="progress-copy">
+          <h2 id="progressText">Загружаем...</h2>
+          <p id="progressHint">Отмечайте привычки — данные появятся здесь</p>
+          <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="stats-grid">
+      <article class="card stat c-fire">
+        <div class="stat-icon">🔥</div>
+        <div class="stat-value"><span id="statStreak">0</span><small>дн.</small></div>
+        <div class="stat-label">Текущий стрик</div>
+      </article>
+      <article class="card stat c-trophy">
+        <div class="stat-icon">🏆</div>
+        <div class="stat-value"><span id="statBest">0</span><small>дн.</small></div>
+        <div class="stat-label">Лучший стрик</div>
+      </article>
+      <article class="card stat c-rate">
+        <div class="stat-icon">📈</div>
+        <div class="stat-value"><span id="statRate">0</span><small>%</small></div>
+        <div class="stat-label">Выполнение за 7 дней</div>
+      </article>
+      <article class="card stat c-total">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value"><span id="statTotal">0</span></div>
+        <div class="stat-label">Всего выполнений</div>
+      </article>
+    </section>
+
+    <section class="card wheel-card">
+      <div class="section-head">
+        <h2>🎯 Колесо баланса</h2>
+        <span id="balanceScore" class="muted"></span>
+      </div>
+      <div class="wheel-wrap"><svg id="wheel" viewBox="0 0 440 440"></svg></div>
+      <div id="wheelHint" class="wheel-hint"></div>
+      <div id="wheelLegend" class="wheel-legend"></div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="section-head">
+        <h2>📈 Активность</h2>
+        <span class="muted">последние 14 дней</span>
+      </div>
+      <div id="chart" class="chart"></div>
+      <div id="chartLegend" class="legend"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>✅ Сегодня</h2>
+        <span id="habitCounter" class="muted"></span>
+      </div>
+      <p class="muted">Выберите сферу жизни для новой привычки:</p>
+      <div id="catPicker" class="cat-picker"></div>
+      <div class="add-row">
+        <input id="habitName" placeholder="Новая привычка или задача" maxlength="120">
+        <button id="addBtn" class="btn primary">+ Добавить</button>
+      </div>
+      <div id="habits"></div>
+    </section>
+
+    <section class="card ai-card">
+      <div class="section-head"><h2>🤖 Экспорт для AI</h2></div>
+      <p class="muted">Соберём статистику и колесо баланса, подготовим промпт для анализа.</p>
+      <div class="ai-actions">
+        <button id="aiBtn" class="btn primary">Подготовить анализ</button>
+        <button id="copyBtn" class="btn ghost">Копировать</button>
+      </div>
+      <textarea id="aiText" placeholder="Здесь появятся данные для AI" readonly></textarea>
+    </section>
+
+    <footer>Smart Tracker v3 · Колесо баланса · Google Apps Script</footer>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const CATEGORIES = [
+      { key: 'health', label: 'Здоровье', icon: '💚', color: '#34d399' },
+      { key: 'study', label: 'Учёба', icon: '📚', color: '#60a5fa' },
+      { key: 'work', label: 'Работа', icon: '💼', color: '#a78bfa' },
+      { key: 'rest', label: 'Отдых', icon: '☕', color: '#fbbf24' },
+      { key: 'relations', label: 'Отношения', icon: '🤝', color: '#fb7185' },
+      { key: 'growth', label: 'Развитие', icon: '🌱', color: '#22d3ee' },
+      { key: 'creative', label: 'Творчество', icon: '🎨', color: '#f97316' },
+      { key: 'finance', label: 'Финансы', icon: '💰', color: '#84cc16' }
+    ];
+
+    const CIRC = 2 * Math.PI * 52;
+    let selectedCategory = 'health';
+    let toastTimer = null;
+
+    function $(id) { return document.getElementById(id); }
+
+    function catByKey(key) {
+      for (let i = 0; i < CATEGORIES.length; i++) {
+        if (CATEGORIES[i].key === key) return CATEGORIES[i];
+      }
+      return CATEGORIES[5];
+    }
+
+    function hexToRgba(hex, alpha) {
+      const h = hex.replace('#', '');
+      const r = parseInt(h.substring(0, 2), 16);
+      const g = parseInt(h.substring(2, 4), 16);
+      const b = parseInt(h.substring(4, 6), 16);
+      return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+    }
+
+    function init() {
+      $('ringFill').style.strokeDasharray = CIRC;
+      $('ringFill').style.strokeDashoffset = CIRC;
+
+      renderCategoryPicker();
+
+      $('addBtn').addEventListener('click', addHabit);
+      $('habitName').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') addHabit();
+      });
+      $('aiBtn').addEventListener('click', makeAIExport);
+      $('copyBtn').addEventListener('click', copyAI);
+
+      refresh();
+    }
+
+    function renderCategoryPicker() {
+      const box = $('catPicker');
+      box.innerHTML = '';
+
+      CATEGORIES.forEach(function (cat) {
+        const chip = document.createElement('button');
+        chip.className = 'cat-chip' +
+          (cat.key === selectedCategory ? ' active' : '');
+        chip.textContent = cat.icon + ' ' + cat.label;
+        chip.title = 'Сфера: ' + cat.label;
+        chip.style.background = cat.key === selectedCategory
+          ? hexToRgba(cat.color, .30)
+          : 'rgba(255,255,255,.06)';
+        chip.style.borderColor = cat.key === selectedCategory
+          ? cat.color
+          : 'rgba(255,255,255,.11)';
+        chip.addEventListener('click', function () {
+          selectedCategory = cat.key;
+          renderCategoryPicker();
+        });
+        box.appendChild(chip);
+      });
+    }
+
+    function setBusy(busy) {
+      $('addBtn').disabled = busy;
+      $('aiBtn').disabled = busy;
+      $('copyBtn').disabled = busy;
+    }
+
+    function toast(message, error) {
+      const box = $('toast');
+      box.textContent = message;
+      box.className = 'toast show' + (error ? ' error' : '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        box.className = 'toast';
+      }, 2600);
+    }
+
+    function callServer(method, args, successMessage) {
+      setBusy(true);
+      google.script.run
+        .withSuccessHandler(function (dashboard) {
+          render(dashboard);
+          setBusy(false);
+          if (successMessage) toast(successMessage);
+        })
+        .withFailureHandler(function (error) {
+          setBusy(false);
+          toast('Ошибка: ' + (error && error.message ? error.message : error), true);
+        })[method].apply(google.script.run, args || []);
+    }
+
+    function refresh() { callServer('getDashboard'); }
+
+    function addHabit() {
+      const input = $('habitName');
+      const name = input.value.trim();
+      if (!name) {
+        toast('Введите название привычки', true);
+        input.focus();
+        return;
+      }
+      input.value = '';
+      callServer(
+        'addHabit',
+        [name, selectedCategory],
+        'Добавлено в «' + catByKey(selectedCategory).label + '»'
+      );
+    }
+
+    function toggleHabit(id) { callServer('toggleHabit', [id]); }
+
+    function removeHabit(id) {
+      if (confirm('Удалить привычку? История выполнений сохранится.')) {
+        callServer('deleteHabit', [id], 'Привычка удалена');
+      }
+    }
+
+    function renameHabit(id, oldName) {
+      const name = prompt('Новое название:', oldName);
+      if (name && name.trim()) {
+        callServer('renameHabit', [id, name.trim()], 'Название обновлено');
+      }
+    }
+
+    function changeCategory(id, key) {
+      callServer('setHabitCategory', [id, key],
+        'Сфера: ' + catByKey(key).label);
+    }
+
+    function makeAIExport() {
+      setBusy(true);
+      google.script.run
+        .withSuccessHandler(function (text) {
+          $('aiText').value = text;
+          setBusy(false);
+          toast('Анализ готов');
+        })
+        .withFailureHandler(function (error) {
+          setBusy(false);
+          toast('Ошибка: ' + error.message, true);
+        })
+        .exportForAI();
+    }
+
+    function copyAI() {
+      const text = $('aiText').value;
+      if (!text) {
+        toast('Сначала подготовьте анализ', true);
+        return;
+      }
+      $('aiText').select();
+      try {
+        document.execCommand('copy');
+        toast('Скопировано в буфер');
+      } catch (e) {
+        toast('Не удалось скопировать', true);
+      }
+    }
+
+    function capitalize(text) {
+      return text.charAt(0).toUpperCase() + text.slice(1);
+    }
+
+    function render(dashboard) {
+      const s = dashboard.stats;
+
+      $('todayDate').textContent = '📅 ' + capitalize(
+        new Date().toLocaleDateString('ru-RU', {
+          weekday: 'long', day: 'numeric', month: 'long'
+        })
+      );
+
+      $('headerStreak').textContent = s.streak;
+      $('statStreak').textContent = s.streak;
+      $('statBest').textContent = s.bestStreak;
+      $('statRate').textContent = s.rate7;
+      $('statTotal').textContent = s.totalDone;
+
+      $('ringPercent').textContent = s.percentToday + '%';
+      $('ringFill').style.strokeDashoffset = CIRC * (1 - s.percentToday / 100);
+      $('progressBar').style.width = s.percentToday + '%';
+      $('progressText').textContent =
+        'Выполнено ' + s.todayDone + ' из ' + s.totalHabits;
+      $('habitCounter').textContent = s.todayDone + ' / ' + s.totalHabits;
+
+      if (s.totalHabits === 0) {
+        $('progressHint').textContent = 'Добавьте первую привычку ниже 👇';
+      } else if (s.todayDone === s.totalHabits) {
+        $('progressHint').textContent = 'Все привычки выполнены — отличная работа! 🎉';
+      } else {
+        $('progressHint').textContent =
+          'Осталось ' + (s.totalHabits - s.todayDone) + ' · ' +
+          '30 дней: ' + s.rate30 + '% · 💯 ' + s.perfect30 + ' идеальных дней';
+      }
+
+      renderWheel(s);
+      renderChart(s.days, s.totalHabits);
+      renderHabits(dashboard.habits, s.habits);
+    }
+
+    /* ---------- Колесо баланса ---------- */
+
+    function renderWheel(stats) {
+      const svg = $('wheel');
+      svg.innerHTML = '';
+
+      const NS = 'http://www.w3.org/2000/svg';
+      const cx = 220;
+      const cy = 220;
+
+      function el(tag, attrs) {
+        const node = document.createElementNS(NS, tag);
+        for (const key in attrs) node.setAttribute(key, attrs[key]);
+        return node;
+      }
+
+      function polar(radius, degrees) {
+        const rad = (degrees - 90) * Math.PI / 180;
+        return {
+          x: cx + radius * Math.cos(rad),
+          y: cy + radius * Math.sin(rad)
+        };
+      }
+
+      function wedge(radius, start, end) {
+        const p1 = polar(radius, start);
+        const p2 = polar(radius, end);
+        const large = (end - start) > 180 ? 1 : 0;
+        return 'M ' + cx + ' ' + cy +
+          ' L ' + p1.x.toFixed(2) + ' ' + p1.y.toFixed(2) +
+          ' A ' + radius + ' ' + radius + ' 0 ' + large + ' 1 ' +
+          p2.x.toFixed(2) + ' ' + p2.y.toFixed(2) + ' Z';
+      }
+
+      [48, 90, 132].forEach(function (r) {
+        svg.appendChild(el('circle', {
+          cx: cx, cy: cy, r: r, fill: 'none',
+          stroke: 'rgba(255,255,255,.07)', 'stroke-width': 1
+        }));
+      });
+
+      stats.wheel.forEach(function (w, i) {
+        const cat = catByKey(w.key);
+        const start = i * 45 + 1.5;
+        const end = (i + 1) * 45 - 1.5;
+        const mid = (start + end) / 2;
+
+        svg.appendChild(el('path', {
+          d: wedge(132, start, end),
+          fill: 'rgba(255,255,255,.045)',
+          stroke: 'rgba(255,255,255,.07)',
+          'stroke-width': 1
+        }));
+
+        const radius = 20 + (w.score / 100) * 112;
+        const fill = el('path', {
+          d: wedge(radius, start, end),
+          fill: hexToRgba(cat.color, .78),
+          stroke: cat.color,
+          'stroke-width': 1.2,
+          'stroke-linejoin': 'round'
+        });
+        fill.setAttribute('class', 'wheel-fill');
+        fill.style.animationDelay = (i * 55) + 'ms';
+
+        const title = el('title');
+        title.textContent =
+          cat.icon + ' ' + cat.label + ': ' + w.score + '%' +
+          ' · ' + w.done7 + '/7' +
+          ' · привычек: ' + w.habits +
+          ' · стрик: ' + w.streak;
+        fill.appendChild(title);
+        svg.appendChild(fill);
+
+        const p = polar(158, mid);
+        const anchor = p.x > cx + 8 ? 'start' : (p.x < cx - 8 ? 'end' : 'middle');
+
+        const label = el('text', {
+          x: p.x.toFixed(1), y: (p.y - 5).toFixed(1),
+          'text-anchor': anchor, 'dominant-baseline': 'middle'
+        });
+        label.setAttribute('class', 'wheel-label');
+        label.textContent = cat.icon + ' ' + cat.label;
+        svg.appendChild(label);
+
+        const score = el('text', {
+          x: p.x.toFixed(1), y: (p.y + 10).toFixed(1),
+          'text-anchor': anchor, 'dominant-baseline': 'middle'
+        });
+        score.setAttribute('class', 'wheel-score');
+        score.textContent = w.score + '%';
+        svg.appendChild(score);
+      });
+
+      svg.appendChild(el('circle', {
+        cx: cx, cy: cy, r: 38,
+        fill: 'rgba(10,14,28,.94)',
+        stroke: 'rgba(255,255,255,.16)',
+        'stroke-width': 1
+      }));
+
+      const centerValue = el('text', {
+        x: cx, y: cy - 3,
+        'text-anchor': 'middle', 'dominant-baseline': 'middle'
+      });
+      centerValue.setAttribute('class', 'wheel-label');
+      centerValue.style.fontSize = '24px';
+      centerValue.style.fontWeight = '800';
+      centerValue.textContent = stats.balanceScore;
+      svg.appendChild(centerValue);
+
+      const centerLabel = el('text', {
+        x: cx, y: cy + 15,
+        'text-anchor': 'middle', 'dominant-baseline': 'middle'
+      });
+      centerLabel.setAttribute('class', 'wheel-score');
+      centerLabel.textContent = 'баланс';
+      svg.appendChild(centerLabel);
+
+      $('balanceScore').textContent =
+        'Сбалансированность: ' + stats.balanceScore + '/100';
+      $('wheelHint').textContent =
+        '⚠️ Слабое место: ' + stats.weakest.label +
+        ' — ' + stats.weakest.score + '% · начните с одной привычки здесь';
+
+      const box = $('wheelLegend');
+      box.innerHTML = '';
+
+      stats.wheel.forEach(function (w) {
+        const cat = catByKey(w.key);
+
+        const item = document.createElement('div');
+        item.className = 'legend-item';
+
+        const top = document.createElement('div');
+        top.className = 'legend-top';
+        const left = document.createElement('span');
+        left.textContent = cat.icon + ' ' + cat.label +
+          (w.habits ? ' · ' + w.habits : '');
+        const right = document.createElement('span');
+        right.style.color = cat.color;
+        right.textContent = w.score + '%';
+        top.appendChild(left);
+        top.appendChild(right);
+
+        const track = document.createElement('div');
+        track.className = 'legend-track';
+        const bar = document.createElement('div');
+        bar.className = 'legend-bar';
+        bar.style.width = w.score + '%';
+        bar.style.background = cat.color;
+        track.appendChild(bar);
+
+        item.appendChild(top);
+        item.appendChild(track);
+        box.appendChild(item);
+      });
+    }
+
+    function renderChart(days, total) {
+      const box = $('chart');
+      box.innerHTML = '';
+
+      days.forEach(function (day) {
+        const wrap = document.createElement('div');
+        wrap.className = 'bar-wrap';
+
+        const bar = document.createElement('div');
+        bar.className = 'bar' +
+          (day.perfect ? ' perfect' : (day.count === 0 ? ' zero' : ''));
+        bar.style.height = Math.max(day.percent, 4) + '%';
+        bar.title = day.short + ': ' + day.count + '/' + total +
+          (day.perfect ? ' — идеальный день 🔥' : '');
+
+        const label = document.createElement('span');
+        label.className = 'bar-label';
+        label.textContent = day.label;
+
+        wrap.appendChild(bar);
+        wrap.appendChild(label);
+        box.appendChild(wrap);
+      });
+
+      const perfect = days.filter(function (d) { return d.perfect; }).length;
+      $('chartLegend').textContent =
+        '🔥 Идеальных дней за 14 дней: ' + perfect +
+        ' · наведите на столбец для деталей';
+    }
+
+    function renderHabits(habits, stats) {
+      const byId = {};
+      stats.forEach(function (h) { byId[h.id] = h; });
+
+      const box = $('habits');
+      box.innerHTML = '';
+
+      if (habits.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = 'Пока нет привычек. Выберите сферу и добавьте первую 🔥';
+        box.appendChild(empty);
+        return;
+      }
+
+      habits.forEach(function (habit) {
+        const row = document.createElement('div');
+        row.className = 'habit-row';
+
+        const check = document.createElement('button');
+        check.className = 'check' + (habit.done ? ' is-done' : '');
+        check.textContent = habit.done ? '✓' : '';
+        check.title = habit.done ? 'Снять отметку' : 'Отметить выполненным';
+        check.addEventListener('click', function () {
+          toggleHabit(habit.id);
+        });
+
+        const name = document.createElement('span');
+        name.className = 'habit-name' + (habit.done ? ' done' : '');
+        name.textContent = habit.name;
+        name.title = 'Двойной клик — переименовать';
+        name.addEventListener('dblclick', function () {
+          renameHabit(habit.id, habit.name);
+        });
+
+        const select = document.createElement('select');
+        select.className = 'cat-select';
+        select.title = 'Сфера жизни';
+        CATEGORIES.forEach(function (cat) {
+          const option = document.createElement('option');
+          option.value = cat.key;
+          option.textContent = cat.icon + ' ' + cat.label;
+          select.appendChild(option);
+        });
+        select.value = habit.category || 'growth';
+        const current = catByKey(select.value);
+        select.style.background = hexToRgba(current.color, .16);
+        select.style.color = current.color;
+        select.style.borderColor = hexToRgba(current.color, .40);
+        select.addEventListener('change', function () {
+          const next = catByKey(select.value);
+          select.style.background = hexToRgba(next.color, .16);
+          select.style.color = next.color;
+          select.style.borderColor = hexToRgba(next.color, .40);
+          changeCategory(habit.id, select.value);
+        });
+
+        row.appendChild(check);
+        row.appendChild(name);
+        row.appendChild(select);
+
+        const info = byId[habit.id];
+        if (info && info.streak > 0) {
+          const badge = document.createElement('span');
+          badge.className = 'mini-streak';
+          badge.textContent = '🔥 ' + info.streak;
+          badge.title = 'Лучший стрик: ' + info.best +
+            ' дн. · за 7 дней: ' + info.done7 + '/7';
+          row.appendChild(badge);
+        }
+
+        const del = document.createElement('button');
+        del.className = 'icon-btn';
+        del.textContent = '🗑';
+        del.title = 'Удалить привычку';
+        del.addEventListener('click', function () {
+          removeHabit(habit.id);
+        });
+        row.appendChild(del);
+
+        box.appendChild(row);
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
