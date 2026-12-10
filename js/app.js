@@ -18,7 +18,7 @@ const PROJECTS = [
         learned: "Структура документа, CSS-переменные, адаптивность, базовые события JavaScript.",
         changed: "Добавил RGB-пикер с каналом прозрачности, частицы на фоне и эффект отклика при нажатии.",
         demo: "projects/first-site/index.html",
-        demoLabel: "Открыть сайт"
+        demoLabel: "Открыть"
     },
     {
         num: "02",
@@ -34,7 +34,7 @@ const PROJECTS = [
         learned: "Функции, события, collision-логика, генерация врагов, синтез звука без внешних файлов.",
         changed: "Добавил меню улучшений при повышении уровня, три типа имплантов, ультимейты и собственную музыку через Web Audio.",
         demo: "projects/game/game.html",
-        demoLabel: "Играть"
+        demoLabel: "Открыть"
     },
     {
         num: "03",
@@ -50,7 +50,7 @@ const PROJECTS = [
         learned: "JSON, localStorage, рендер интерфейса из данных, работа с датами и производными метриками.",
         changed: "Добавил общий прогресс, поздравление каждые 7 дней, RGB-палитру и звуковые эффекты.",
         demo: "projects/habit-tracker/habits.html",
-        demoLabel: "Открыть трекер"
+        demoLabel: "Открыть"
     },
     {
         num: "04",
@@ -67,9 +67,7 @@ const PROJECTS = [
         learned: "API и webhook, серверные функции, безопасное хранение токенов, миграция схемы данных без потери истории.",
         changed: "Сам добавил getStats() со стриками, категории и авто-классификацию, колесо баланса, команды /stats и /wheel, мягкое удаление и исправление часового пояса в AI-экспорте.",
         demo: "https://script.google.com/macros/s/AKfycbw5F4qovI435KKTVdMyem-8aas6rgNCRQYZFXfqv7F0SW_0v0FDYQZOSGkDtGH_MTu3/exec",
-        demoLabel: "Открыть демо",
-        code: "projects/smart-tracker/Code.gs",
-        codeLabel: "Код (Code.gs)"
+        demoLabel: "Открыть"
     }
 ];
 
@@ -162,9 +160,6 @@ function renderProjects() {
         return currentFilter === "all" || p.filter === currentFilter;
     });
     $("projects-grid").innerHTML = list.map(function (p, i) {
-        const codeLink = p.code
-            ? '<a class="link-btn" href="' + p.code + '" target="_blank" rel="noopener">' + (p.codeLabel || "Код") + "</a>"
-            : "";
         return '<article class="project" data-title="' + p.title + '" style="animation-delay:' + (i * 0.08) + 's">' +
             '<img class="shot" src="' + p.image + '" alt="Скриншот: ' + p.title + '" loading="lazy">' +
             '<div class="body">' +
@@ -173,7 +168,6 @@ function renderProjects() {
             '<div class="tags">' + p.tags.map(function (t) { return '<span class="tag">' + t + "</span>"; }).join("") + "</div>" +
             '<div class="actions">' +
             '<a class="link-btn" href="' + p.demo + '" target="_blank" rel="noopener">' + p.demoLabel + " ↗</a>" +
-            codeLink +
             '<button class="link-btn" data-modal="' + p.num + '">Подробнее →</button>' +
             "</div>" +
             '<div class="counter">// проект ' + p.num + ' из 04</div>' +
@@ -201,8 +195,7 @@ function openModal(num) {
         return "<h4>" + r[0] + "</h4><p>" + r[1] + "</p>";
     }).join("") + (p.extraImage ? '<h4>Ещё один скриншот</h4><img src="' + p.extraImage + '" alt="Telegram-бот">' : "");
     $("modal-links").innerHTML =
-        '<a class="link-btn" href="' + p.demo + '" target="_blank" rel="noopener">' + p.demoLabel + " ↗</a>" +
-        (p.code ? '<a class="link-btn" href="' + p.code + '" target="_blank" rel="noopener">' + (p.codeLabel || "Код") + " ↗</a>" : "");
+        '<a class="link-btn" href="' + p.demo + '" target="_blank" rel="noopener">' + p.demoLabel + " ↗</a>";
     $("modal").hidden = false;
     document.body.style.overflow = "hidden";
 }
