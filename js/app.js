@@ -315,7 +315,7 @@ const APPS = {
     settings: { title: "Настройки", glyph: "⚙", build: settingsContent, onMount: initSettings }
 };
 
-const DESKTOP_ICONS = ["welcome", "about", "skills", "projects-folder", "path", "goals", "links", "terminal", "settings", "project-05"];
+const DESKTOP_ICONS = ["welcome", "about", "skills", "projects-folder", "path", "goals", "links", "terminal", "settings"];
 
 /* ---------- Окна ---------- */
 const layers = $("windows");
