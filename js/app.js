@@ -43,6 +43,16 @@ const PROJECTS = [
         learned: "API и webhook, серверные функции, безопасное хранение токенов.",
         changed: "Сам добавил стрики, категории, колесо баланса и команды /stats, /wheel.",
         demo: "https://script.google.com/macros/s/AKfycbw5F4qovI435KKTVdMyem-8aas6rgNCRQYZFXfqv7F0SW_0v0FDYQZOSGkDtGH_MTu3/exec"
+    },
+    {
+        num: "05",
+        title: "MovieMatch",
+        image: "assets/project-moviematch.png",
+        short: "Streamlit-приложение подбирает фильмы через API Кинопоиска по настроению, компании, рейтингу и году. Запускается локально: GitHub Pages не выполняет Python.",
+        tags: ["Python", "Streamlit", "REST API", "JSON", "dotenv"],
+        learned: "HTTP-запросы к внешнему API, разбор JSON, работа с ключом через .env, объединение результатов и устранение дубликатов.",
+        changed: "Перешёл с TMDB на API Кинопоиска: привязал настроения к ID жанров, сделал несколько запросов для одного настроения, добавил карточки с описанием, диапазон количества фильмов, кнопку «Удиви меня», фильтр по длительности, избранное и разбор фразы в фильтры.",
+        demo: "projects/moviematch/README.md"
     }
 ];
 
@@ -52,13 +62,14 @@ const SKILLS = [
     ["◫", "Canvas API", "Отрисовка и игровой цикл в NEON DEPTHS."],
     ["{}", "JSON + localStorage", "Сохранение привычек в браузере."],
     ["⇄", "API + Webhook", "Telegram Bot API и google.script.run."],
-    ["▤", "Sheets + SVG", "Хранилище, статистика и колесо баланса."]
+    ["▤", "Sheets + SVG", "Хранилище, статистика и колесо баланса."],
+    ["py", "Python + Streamlit", "MovieMatch: HTTP-запросы, JSON и локальный запуск."]
 ];
 
 const GOALS = [
-    ["▶", "MovieMatch", "Рекомендации фильмов через внешние API."],
-    ["py", "Python + SQLite", "Локальные приложения и настоящая БД."],
-    ["⌁", "REST API", "Собственный backend и HTTP."],
+    ["↑", "Деплой MovieMatch", "Опубликовать Streamlit-приложение, чтобы оно открывалось по ссылке."],
+    ["py", "Python + SQLite", "Локальные приложения и настоящая база данных."],
+    ["⌁", "Мультипользовательский бот", "Разные данные для каждого пользователя Telegram."],
     ["#", "TypeScript", "Более строгий JavaScript."]
 ];
 
@@ -156,7 +167,7 @@ function welcomeContent() {
         <h2>Добро пожаловать в D.K. OS</h2>
         <p>Это портфолио Данила Кольцова, собранное как виртуальный рабочий стол. Откройте папку «Проекты», чтобы посмотреть работы, или запустите терминал и введите <span class="mono">help</span>.</p>
         <div class="grid">
-            <div class="tile"><div class="tile-glyph">▤</div><h3>Проекты</h3><p>Четыре работы с реальными скриншотами и демо.</p></div>
+            <div class="tile"><div class="tile-glyph">▤</div><h3>Проекты</h3><p>Пять работ с реальными скриншотами и демо.</p></div>
             <div class="tile"><div class="tile-glyph">&gt;_</div><h3>Терминал</h3><p>Команды about, skills, projects, open, theme.</p></div>
             <div class="tile"><div class="tile-glyph">⚙</div><h3>Настройки</h3><p>Тема и цвет интерфейса.</p></div>
         </div>
@@ -221,7 +232,8 @@ function pathContent() {
         ["01", "Первый сайт", "HTML, CSS, JavaScript и первый опыт с AI-помощником."],
         ["02", "Браузерная игра", "Функции, события, игровой цикл на Canvas."],
         ["03", "Трекер привычек", "JSON, localStorage, серии и прогресс."],
-        ["04", "Облачный трекер", "Apps Script, таблица и Telegram-бот с общими данными."]
+        ["04", "Облачный трекер", "Apps Script, таблица и Telegram-бот с общими данными."],
+        ["05", "MovieMatch", "Python, Streamlit и внешнее API Кинопоиска."]
     ];
     return `
         <p class="section-num">04 / журнал</p>
@@ -295,6 +307,7 @@ const APPS = {
     "project-02": { title: "02 — NEON DEPTHS", build: function () { return projectContent(PROJECTS[1]); } },
     "project-03": { title: "03 — Habit RPG", build: function () { return projectContent(PROJECTS[2]); } },
     "project-04": { title: "04 — Telegram Smart Tasks", build: function () { return projectContent(PROJECTS[3]); } },
+    "project-05": { title: "05 — MovieMatch", glyph: "▶", build: function () { return projectContent(PROJECTS[4]); } },
     path: { title: "Мой путь", glyph: "↗", build: pathContent },
     goals: { title: "Следующие цели", glyph: "◎", build: goalsContent },
     links: { title: "Ссылки", glyph: "@", build: linksContent },
@@ -302,7 +315,7 @@ const APPS = {
     settings: { title: "Настройки", glyph: "⚙", build: settingsContent, onMount: initSettings }
 };
 
-const DESKTOP_ICONS = ["welcome", "about", "skills", "projects-folder", "path", "goals", "links", "terminal", "settings"];
+const DESKTOP_ICONS = ["welcome", "about", "skills", "projects-folder", "path", "goals", "links", "terminal", "settings", "project-05"];
 
 /* ---------- Окна ---------- */
 const layers = $("windows");
